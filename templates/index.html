@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- NEW TEMPLATE VERSION 2.0 -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -13,9 +14,8 @@
     <div class="container">
         <header class="header">
             <h1 class="main-title">AI REPORT</h1>
-            <div class="timestamp">{{ current_time }}</div>
-            <div class="breaking-banner">*** BREAKING AI NEWS ***</div>
-            <div class="subtitle">Premier Source for AI News</div>
+            <div class="timestamp">Last Updated: {{ current_time }}</div>
+           
         </header>
 
         <hr class="divider">
@@ -23,12 +23,14 @@
         {% if breaking_news %}
         <section class="breaking-section">
             <div class="breaking-box">
-                <h2 class="section-title">*** BREAKING ***</h2>
+                <h2 class="section-title">*** BREAKING NEWS ***</h2>
                 {% for article in breaking_news %}
                 <div class="breaking-item">
-                    <span class="breaking-label">BREAKING:</span>
-                    <a href="{{ article.link }}" target="_blank" rel="noopener" class="breaking-link">{{ article.title }}</a>
-                    <span class="external-link">↗</span>
+                    <div class="breaking-content">
+                        <span class="breaking-label">BREAKING:</span>
+                        <a href="{{ article.link }}" target="_blank" rel="noopener" class="breaking-link">{{ article.title }}</a>
+                        <span class="external-link">↗</span>
+                    </div>
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
                 {% endfor %}
@@ -39,59 +41,58 @@
         <div class="content-grid">
             <div class="column">
                 <h3 class="column-title">TECH GIANTS</h3>
-                {% for article in articles.tech_giants %}
+                {% for article in articles.tech_giants[:10] %}
                 <div class="news-item">
-                    <span class="source-tag">[{{ article.source }}]</span>
-                    <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                    <span class="external-link">↗</span>
+                    <div class="news-content">
+                        <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                        <span class="external-link">↗</span>
+                    </div>
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
                 {% endfor %}
             </div>
 
             <div class="column">
-                <h3 class="column-title">STARTUPS & FUNDING</h3>
-                {% for article in articles.startups_funding %}
+                <h3 class="column-title">AI COMMUNITY</h3>
+                {% for article in articles.ai_community[:10] %}
                 <div class="news-item">
-                    <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                    <span class="external-link">↗</span>
+                    <div class="news-content">
+                        <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                        <span class="external-link">↗</span>
+                    </div>
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
                 {% endfor %}
+            </div>
+        </div>
 
-                <h3 class="column-title regulation-title">REGULATION & POLICY</h3>
+        <div class="content-grid">
+            <div class="column">
+                <h3 class="column-title">STARTUPS & FUNDING</h3>
+                {% for article in articles.startups_funding[:10] %}
                 <div class="news-item">
-                    <a href="#" class="news-link">EU AI Act Implementation Guidelines Released</a>
-                    <span class="external-link">↗</span>
-                    <div class="time-ago">3h ago</div>
+                    <div class="news-content">
+                        <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                        <span class="external-link">↗</span>
+                    </div>
+                    <div class="time-ago">{{ article.published }}</div>
                 </div>
+                {% endfor %}
             </div>
-        </div>
 
-        <div class="bottom-section">
-            <h3 class="column-title">RESEARCH & DEVELOPMENT</h3>
-            {% for article in articles.research_development %}
-            <div class="news-item research-item">
-                <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                <span class="external-link">↗</span>
-                <div class="time-ago">{{ article.published }}</div>
+            <div class="column">
+                <h3 class="column-title">RESEARCH & DEVELOPMENT</h3>
+                {% for article in articles.research_development[:10] %}
+                <div class="news-item">
+                    <div class="news-content">
+                        <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                        <span class="external-link">↗</span>
+                    </div>
+                    <div class="time-ago">{{ article.published }}</div>
+                </div>
+                {% endfor %}
             </div>
-            {% endfor %}
         </div>
-
-        {% if articles.ai_community %}
-        <div class="community-section">
-            <h3 class="column-title">AI COMMUNITY</h3>
-            {% for article in articles.ai_community %}
-            <div class="news-item community-item">
-                <span class="source-tag">[{{ article.source }}]</span>
-                <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                <span class="external-link">↗</span>
-                <div class="time-ago">{{ article.published }}</div>
-            </div>
-            {% endfor %}
-        </div>
-        {% endif %}
 
         <div class="sources-section">
             <h3 class="sources-title">NEWS SOURCES</h3>
@@ -136,6 +137,7 @@
         <footer class="footer">
             <button onclick="refreshNews()" class="refresh-btn" id="refreshBtn">Refresh News</button>
             <div class="footer-text">Updated: <span id="last-updated">{{ current_time }}</span></div>
+            <div class="footer-text">Fifty Six Labs<span id="last-updated"></span></div>
             <div class="status" id="status"></div>
         </footer>
     </div>

@@ -13,6 +13,8 @@ import time
 import os
 
 app = Flask(__name__)
+app.config['TEMPLATES_AUTO_RELOAD'] = True
+app.jinja_env.auto_reload = True
 
 # Enhanced caching configuration
 CACHE_DURATION = 1800  # 30 minutes instead of 5
@@ -315,6 +317,13 @@ def index():
                          breaking_news=breaking_news,
                          current_time=current_time)
 
+@app.route('/test')
+def test():
+    return render_template('index.html', 
+                         articles={'tech_giants': [], 'ai_community': [], 'startups_funding': [], 'research_development': []}, 
+                         breaking_news=[],
+                         current_time="TEST TIME")
+
 @app.route('/api/refresh')
 def refresh_articles():
     """Force refresh with cache invalidation"""
@@ -348,4 +357,4 @@ def status():
 if __name__ == '__main__':
     # Load cache on startup
     load_cache_from_disk()
-    app.run(debug=False, host='0.0.0.0', port=8080)  # Disabled debug for production 
+    app.run(debug=True, host='0.0.0.0', port=8080) 
