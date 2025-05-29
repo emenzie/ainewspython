@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AI REPORT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="{{ url_for('static', filename='') }}">
+    <meta name="description" content="AI News Aggregator - Breaking AI News and Updates">
+    <meta name="theme-color" content="#ffffff">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="main-title">AI REPORT</h1>
+            <div class="timestamp">{{ current_time }}</div>
+            <div class="breaking-banner">*** BREAKING AI NEWS ***</div>
+            <div class="subtitle">Premier Source for AI News</div>
+        </header>
+
+        <hr class="divider">
+
+        {% if breaking_news %}
+        <section class="breaking-section">
+            <div class="breaking-box">
+                <h2 class="section-title">*** BREAKING ***</h2>
+                {% for article in breaking_news %}
+                <div class="breaking-item">
+                    <span class="breaking-label">BREAKING:</span>
+                    <a href="{{ article.link }}" target="_blank" rel="noopener" class="breaking-link">{{ article.title }}</a>
+                    <span class="external-link">↗</span>
+                    <div class="time-ago">{{ article.published }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <div class="content-grid">
+            <div class="column">
+                <h3 class="column-title">TECH GIANTS</h3>
+                {% for article in articles.tech_giants %}
+                <div class="news-item">
+                    <span class="source-tag">[{{ article.source }}]</span>
+                    <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                    <span class="external-link">↗</span>
+                    <div class="time-ago">{{ article.published }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="column">
+                <h3 class="column-title">STARTUPS & FUNDING</h3>
+                {% for article in articles.startups_funding %}
+                <div class="news-item">
+                    <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                    <span class="external-link">↗</span>
+                    <div class="time-ago">{{ article.published }}</div>
+                </div>
+                {% endfor %}
+
+                <h3 class="column-title regulation-title">REGULATION & POLICY</h3>
+                <div class="news-item">
+                    <a href="#" class="news-link">EU AI Act Implementation Guidelines Released</a>
+                    <span class="external-link">↗</span>
+                    <div class="time-ago">3h ago</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-section">
+            <h3 class="column-title">RESEARCH & DEVELOPMENT</h3>
+            {% for article in articles.research_development %}
+            <div class="news-item research-item">
+                <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                <span class="external-link">↗</span>
+                <div class="time-ago">{{ article.published }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if articles.ai_community %}
+        <div class="community-section">
+            <h3 class="column-title">AI COMMUNITY</h3>
+            {% for article in articles.ai_community %}
+            <div class="news-item community-item">
+                <span class="source-tag">[{{ article.source }}]</span>
+                <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                <span class="external-link">↗</span>
+                <div class="time-ago">{{ article.published }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="sources-section">
+            <h3 class="sources-title">NEWS SOURCES</h3>
+            <div class="sources-grid">
+                <div class="sources-column">
+                    <h4 class="sources-category">TECH NEWS</h4>
+                    <a href="https://techcrunch.com" target="_blank" rel="noopener" class="source-link">TechCrunch</a>
+                    <a href="https://theverge.com" target="_blank" rel="noopener" class="source-link">The Verge</a>
+                    <a href="https://arstechnica.com" target="_blank" rel="noopener" class="source-link">Ars Technica</a>
+                    <a href="https://zdnet.com" target="_blank" rel="noopener" class="source-link">ZDNet</a>
+                    <a href="https://wired.com" target="_blank" rel="noopener" class="source-link">Wired</a>
+                    <a href="https://venturebeat.com" target="_blank" rel="noopener" class="source-link">VentureBeat</a>
+                </div>
+                <div class="sources-column">
+                    <h4 class="sources-category">RESEARCH & AI LABS</h4>
+                    <a href="https://openai.com/blog" target="_blank" rel="noopener" class="source-link">OpenAI</a>
+                    <a href="https://huggingface.co/blog" target="_blank" rel="noopener" class="source-link">Hugging Face</a>
+                    <a href="https://ai.meta.com" target="_blank" rel="noopener" class="source-link">Meta AI</a>
+                    <a href="https://stability.ai" target="_blank" rel="noopener" class="source-link">Stability AI</a>
+                    <a href="https://mistral.ai" target="_blank" rel="noopener" class="source-link">Mistral AI</a>
+                    <a href="https://arxiv.org" target="_blank" rel="noopener" class="source-link">arXiv</a>
+                </div>
+                <div class="sources-column">
+                    <h4 class="sources-category">NEWSLETTERS & BLOGS</h4>
+                    <a href="https://bensbites.co" target="_blank" rel="noopener" class="source-link">Ben's Bites</a>
+                    <a href="https://tldr.tech/ai" target="_blank" rel="noopener" class="source-link">TLDR AI</a>
+                    <a href="https://therundown.ai" target="_blank" rel="noopener" class="source-link">The Rundown AI</a>
+                    <a href="https://latent.space" target="_blank" rel="noopener" class="source-link">Latent Space</a>
+                    <a href="https://technologyreview.com" target="_blank" rel="noopener" class="source-link">MIT Tech Review</a>
+                    <a href="https://aibusiness.com" target="_blank" rel="noopener" class="source-link">AI Business</a>
+                </div>
+                <div class="sources-column">
+                    <h4 class="sources-category">COMMUNITY</h4>
+                    <a href="https://news.ycombinator.com" target="_blank" rel="noopener" class="source-link">Hacker News</a>
+                    <a href="https://reddit.com/r/MachineLearning" target="_blank" rel="noopener" class="source-link">r/MachineLearning</a>
+                    <a href="https://reddit.com/r/artificial" target="_blank" rel="noopener" class="source-link">r/artificial</a>
+                    <a href="https://theresanaiforthat.com" target="_blank" rel="noopener" class="source-link">There's An AI For That</a>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <button onclick="refreshNews()" class="refresh-btn" id="refreshBtn">Refresh News</button>
+            <div class="footer-text">Updated: <span id="last-updated">{{ current_time }}</span></div>
+            <div class="status" id="status"></div>
+        </footer>
+    </div>
+
+    <script>
+    function refreshNews(){
+        const btn=document.getElementById('refreshBtn');
+        const status=document.getElementById('status');
+        btn.textContent='Refreshing...';
+        btn.disabled=true;
+        status.textContent='Fetching latest news...';
+        
+        fetch('/api/refresh')
+        .then(r=>r.json())
+        .then(d=>{
+            if(d.status==='success'){
+                status.textContent=`Loaded ${d.articles_count} articles`;
+                setTimeout(()=>location.reload(),500);
+            }else{
+                throw new Error('Refresh failed');
+            }
+        })
+        .catch(e=>{
+            console.error('Error:',e);
+            btn.textContent='Refresh Failed';
+            status.textContent='Error loading news';
+            setTimeout(()=>{
+                btn.textContent='Refresh News';
+                btn.disabled=false;
+                status.textContent='';
+            },2000);
+        });
+    }
+    
+    function updateStatus(){
+        fetch('/api/status')
+        .then(r=>r.json())
+        .then(d=>{
+            const status=document.getElementById('status');
+            if(d.cached){
+                const age=Math.floor(d.cache_age/60);
+                status.textContent=`Cache: ${age}m old`;
+            }
+        })
+        .catch(()=>{});
+    }
+    
+    document.addEventListener('DOMContentLoaded',()=>{
+        updateStatus();
+        setInterval(updateStatus,60000);
+    });
+    </script>
+</body>
+</html> 

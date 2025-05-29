@@ -1,0 +1,405 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: serif;
+    background-color: #fff;
+    color: #000;
+    line-height: 1.4;
+    font-size: 15px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 15px;
+    background-color: #fff;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.main-title {
+    font-size: 42px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    margin-bottom: 8px;
+    color: #000;
+}
+
+.timestamp {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.breaking-banner {
+    color: #c00;
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #333;
+    font-style: italic;
+}
+
+.divider {
+    border: none;
+    border-top: 2px solid #000;
+    margin: 15px 0;
+}
+
+.breaking-section {
+    margin-bottom: 20px;
+}
+
+.breaking-box {
+    border: 2px solid #c00;
+    background-color: #fff8dc;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #000;
+}
+
+.breaking-item {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+.breaking-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.breaking-label {
+    color: #c00;
+    font-weight: bold;
+    margin-right: 6px;
+}
+
+.breaking-link {
+    color: #00e;
+    text-decoration: underline;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.breaking-link:hover {
+    color: #c00;
+}
+
+.external-link {
+    color: #666;
+    font-size: 11px;
+    margin-left: 3px;
+}
+
+.time-ago {
+    font-size: 11px;
+    color: #888;
+    margin-top: 2px;
+    font-style: italic;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 20px;
+}
+
+.column {
+    border-right: 1px solid #ccc;
+    padding-right: 15px;
+}
+
+.column:last-child {
+    border-right: none;
+    padding-right: 0;
+}
+
+.column-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #000;
+    color: #000;
+    letter-spacing: 1px;
+}
+
+.regulation-title {
+    margin-top: 20px;
+}
+
+.news-item {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dotted #ccc;
+}
+
+.news-item:last-child {
+    border-bottom: none;
+}
+
+.source-tag {
+    color: #06c;
+    font-weight: bold;
+    font-size: 11px;
+    margin-right: 6px;
+}
+
+.news-link {
+    color: #00e;
+    text-decoration: underline;
+    font-size: 14px;
+}
+
+.news-link:hover {
+    color: #c00;
+    text-decoration: none;
+}
+
+.bottom-section {
+    border-top: 2px solid #000;
+    padding-top: 15px;
+    margin-bottom: 20px;
+}
+
+.research-item {
+    display: inline-block;
+    width: 48%;
+    margin-right: 4%;
+    vertical-align: top;
+}
+
+.research-item:nth-child(even) {
+    margin-right: 0;
+}
+
+.footer {
+    text-align: center;
+    padding-top: 15px;
+    border-top: 1px solid #ccc;
+}
+
+.refresh-btn {
+    background-color: #06c;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 8px;
+    font-family: serif;
+}
+
+.refresh-btn:hover {
+    background-color: #049;
+}
+
+.refresh-btn:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+}
+
+.footer-text {
+    font-size: 12px;
+    color: #666;
+}
+
+.status {
+    font-size: 11px;
+    color: #999;
+    margin-top: 5px;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 8px;
+    }
+    
+    .main-title {
+        font-size: 28px;
+        letter-spacing: 3px;
+    }
+    
+    .content-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .column {
+        border-right: none;
+        padding-right: 0;
+    }
+    
+    .research-item,
+    .community-item {
+        width: 100%;
+        margin-right: 0;
+        margin-bottom: 8px;
+    }
+    
+    .breaking-box {
+        padding: 10px;
+    }
+    
+    .section-title {
+        font-size: 16px;
+    }
+    
+    .news-link {
+        font-size: 13px;
+    }
+    
+    .source-tag {
+        font-size: 10px;
+    }
+    
+    .time-ago {
+        font-size: 10px;
+    }
+    
+    .sources-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    
+    .sources-category {
+        font-size: 11px;
+    }
+    
+    .source-link {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-title {
+        font-size: 24px;
+        letter-spacing: 2px;
+    }
+    
+    .breaking-banner {
+        font-size: 14px;
+    }
+    
+    .subtitle {
+        font-size: 12px;
+    }
+    
+    .content-grid {
+        gap: 10px;
+    }
+    
+    .breaking-box {
+        padding: 8px;
+    }
+    
+    .news-item {
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+    }
+    
+    .refresh-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    
+    .sources-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .sources-category {
+        font-size: 10px;
+    }
+    
+    .source-link {
+        font-size: 10px;
+    }
+}
+
+.community-section {
+    border-top: 1px solid #ccc;
+    padding-top: 15px;
+    margin-bottom: 20px;
+}
+
+.community-item {
+    display: inline-block;
+    width: 48%;
+    margin-right: 4%;
+    vertical-align: top;
+}
+
+.community-item:nth-child(even) {
+    margin-right: 0;
+}
+
+.sources-section {
+    border-top: 2px solid #000;
+    padding-top: 20px;
+    margin-bottom: 20px;
+}
+
+.sources-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #000;
+    letter-spacing: 1px;
+}
+
+.sources-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.sources-column {
+    text-align: center;
+}
+
+.sources-category {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #000;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 3px;
+}
+
+.source-link {
+    display: block;
+    color: #00e;
+    text-decoration: underline;
+    font-size: 12px;
+    margin-bottom: 4px;
+    line-height: 1.3;
+}
+
+.source-link:hover {
+    color: #c00;
+    text-decoration: none;
+} 
