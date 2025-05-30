@@ -475,20 +475,16 @@ def index():
     # Get last scheduler run time
     last_scheduler_run = get_last_scheduler_run()
     if last_scheduler_run:
-        # Convert UTC to EST
-        utc = pytz.UTC
-        est = pytz.timezone('US/Eastern')
-        
-        # Ensure the datetime is timezone-aware
+        # Send UTC timestamp as ISO string for client-side conversion
         if last_scheduler_run.tzinfo is None:
+            utc = pytz.UTC
             last_scheduler_run = utc.localize(last_scheduler_run)
         
-        # Convert to EST
-        est_time = last_scheduler_run.astimezone(est)
-        current_time = est_time.strftime("%a, %b %d, %Y %I:%M %p EST")
-        current_time = f"Auto-updated: {current_time}"
+        # Convert to UTC and format as ISO string for JavaScript
+        utc_time = last_scheduler_run.astimezone(pytz.UTC)
+        current_time = utc_time.isoformat()
     else:
-        current_time = "Initializing automated updates..."
+        current_time = None
     
     # Optimized breaking news selection from cached articles
     breaking_news = []

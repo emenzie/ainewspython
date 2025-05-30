@@ -14,7 +14,13 @@
     <div class="container">
         <header class="header">
             <h1 class="main-title">AI REPORT</h1>
-            <div class="timestamp">{{ current_time }}</div>
+            <div class="timestamp" id="timestamp">
+                {% if current_time %}
+                    <span id="lastUpdated" data-utc="{{ current_time }}">Loading...</span>
+                {% else %}
+                    Initializing automated updates...
+                {% endif %}
+            </div>
             <button class="theme-toggle" id="themeToggle">Dark Mode</button>
         </header>
 
@@ -135,6 +141,37 @@
     </div>
 
     <script>
+        // Convert UTC timestamp to user's local timezone
+        function formatLocalTime() {
+            const lastUpdatedElement = document.getElementById('lastUpdated');
+            if (lastUpdatedElement) {
+                const utcTime = lastUpdatedElement.getAttribute('data-utc');
+                if (utcTime) {
+                    try {
+                        const date = new Date(utcTime);
+                        
+                        // Format options for local time display
+                        const options = {
+                            weekday: 'short',
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: 'numeric',
+                            minute: '2-digit',
+                            hour12: true,
+                            timeZoneName: 'short'
+                        };
+                        
+                        const localTime = date.toLocaleString('en-US', options);
+                        lastUpdatedElement.textContent = `Auto-updated: ${localTime}`;
+                    } catch (error) {
+                        console.error('Error formatting time:', error);
+                        lastUpdatedElement.textContent = 'Auto-updated: Recently';
+                    }
+                }
+            }
+        }
+
         // Simple dark mode functionality with localStorage persistence
         const themeToggle = document.getElementById('themeToggle');
         const body = document.body;
@@ -176,6 +213,9 @@
                 toggleTheme();
             }
         });
+
+        // Initialize local time formatting when page loads
+        document.addEventListener('DOMContentLoaded', formatLocalTime);
     </script>
 </body>
 </html> 
