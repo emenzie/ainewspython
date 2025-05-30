@@ -15,7 +15,7 @@
         <header class="header">
             <h1 class="main-title">AI REPORT</h1>
             <div class="timestamp">Last Updated: {{ current_time }}</div>
-           
+            <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">🌙</button>
         </header>
 
         <hr class="divider">
@@ -133,5 +133,76 @@
             <div class="footer-text">Fifty Six Labs</div>
         </footer>
     </div>
+
+    <script>
+        // Dark mode functionality with localStorage persistence
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // Check for saved theme preference or default to light mode
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        
+        // Apply saved theme on page load
+        if (savedTheme === 'dark') {
+            body.setAttribute('data-theme', 'dark');
+            themeToggle.textContent = '☀️';
+            themeToggle.title = 'Toggle Light Mode';
+        } else {
+            body.setAttribute('data-theme', 'light');
+            themeToggle.textContent = '🌙';
+            themeToggle.title = 'Toggle Dark Mode';
+        }
+        
+        // Toggle theme function with fun animation
+        function toggleTheme() {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            // Add fun transition effect
+            themeToggle.style.transform = 'rotate(360deg) scale(1.2)';
+            
+            setTimeout(() => {
+                body.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                
+                if (newTheme === 'dark') {
+                    themeToggle.textContent = '☀️';
+                    themeToggle.title = 'Toggle Light Mode';
+                } else {
+                    themeToggle.textContent = '🌙';
+                    themeToggle.title = 'Toggle Dark Mode';
+                }
+                
+                // Reset transform
+                setTimeout(() => {
+                    themeToggle.style.transform = '';
+                }, 100);
+            }, 150);
+        }
+        
+        // Add click event listener
+        themeToggle.addEventListener('click', toggleTheme);
+        
+        // Add keyboard support (Enter or Space)
+        themeToggle.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleTheme();
+            }
+        });
+        
+        // Fun easter egg: double-click for rapid theme switching
+        let clickCount = 0;
+        themeToggle.addEventListener('dblclick', () => {
+            clickCount = 0;
+            const rapidToggle = setInterval(() => {
+                toggleTheme();
+                clickCount++;
+                if (clickCount >= 6) {
+                    clearInterval(rapidToggle);
+                }
+            }, 200);
+        });
+    </script>
 </body>
 </html> 
