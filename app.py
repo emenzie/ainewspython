@@ -397,17 +397,99 @@ def get_all_articles():
     
     return all_articles
 
+def get_last_scheduler_run():
+    """Get the timestamp of the last scheduler run"""
+    try:
+        timestamp_record = CachedArticle.query.filter_by(
+            title='__SCHEDULER_TIMESTAMP__',
+            category='system'
+        ).first()
+        
+        if timestamp_record:
+            return timestamp_record.created_at
+        return None
+    except:
+        return None
+
+def get_articles_from_database():
+    """Get articles from database cache instead of fetching live"""
+    try:
+        # Get articles from database, excluding system records
+        articles_query = CachedArticle.query.filter(
+            CachedArticle.category != 'system'
+        ).order_by(CachedArticle.created_at.desc()).limit(200)
+        
+        cached_articles = articles_query.all()
+        
+        # Group articles by category
+        articles_by_category = {}
+        for article in cached_articles:
+            if article.category not in articles_by_category:
+                articles_by_category[article.category] = []
+            
+            # Convert database record to article format
+            article_dict = {
+                'title': article.title,
+                'link': article.link,
+                'source': article.source,
+                'published': article.published,
+                'timestamp': article.created_at
+            }
+            articles_by_category[article.category].append(article_dict)
+        
+        # Limit articles per category and ensure all categories exist
+        all_categories = ['breaking', 'tech_giants', 'startups_funding', 'research_development', 'ai_community']
+        result = {}
+        
+        for category in all_categories:
+            if category in articles_by_category:
+                # Sort by creation time and limit to 8 articles per category
+                sorted_articles = sorted(
+                    articles_by_category[category],
+                    key=lambda x: x['timestamp'],
+                    reverse=True
+                )[:8]
+                result[category] = sorted_articles
+            else:
+                result[category] = []
+        
+        return result
+        
+    except Exception as e:
+        print(f"Error getting articles from database: {e}")
+        # Fallback to empty structure
+        return {
+            'breaking': [],
+            'tech_giants': [],
+            'startups_funding': [],
+            'research_development': [],
+            'ai_community': []
+        }
+
 @app.route('/')
 def index():
-    articles = get_all_articles()
-    current_time = datetime.now().strftime("%a, %b %d, %Y %I:%M %p EDT")
+    # Get articles from database cache instead of fetching live
+    articles = get_articles_from_database()
     
-    # Optimized breaking news selection
+    # Get last scheduler run time
+    last_scheduler_run = get_last_scheduler_run()
+    if last_scheduler_run:
+        current_time = last_scheduler_run.strftime("%a, %b %d, %Y %I:%M %p UTC")
+        current_time = f"Auto-updated: {current_time}"
+    else:
+        current_time = "Initializing automated updates..."
+    
+    # Optimized breaking news selection from cached articles
     breaking_news = []
     for category_articles in articles.values():
-        breaking_news.extend(category_articles[:2])  # Reduced from 3 to 2
+        breaking_news.extend(category_articles[:2])
     
-    breaking_news = sorted(breaking_news, key=lambda x: x.get('timestamp', 0), reverse=True)[:3]
+    # Sort by timestamp if available
+    breaking_news = sorted(
+        breaking_news, 
+        key=lambda x: x.get('timestamp', datetime.min), 
+        reverse=True
+    )[:3]
     
     return render_template('index.html', 
                          articles=articles, 
@@ -421,36 +503,38 @@ def test():
                          breaking_news=[],
                          current_time="TEST TIME")
 
-@app.route('/api/refresh')
-def refresh_articles():
-    """Force refresh with cache invalidation"""
-    global cache_timestamp, seen_articles
-    cache_timestamp = None
-    seen_articles = set()
-    
-    # Remove cache file
-    try:
-        if os.path.exists(CACHE_FILE):
-            os.remove(CACHE_FILE)
-    except:
-        pass
-    
-    articles = get_all_articles()
-    return jsonify({
-        'status': 'success', 
-        'articles_count': sum(len(cat) for cat in articles.values()),
-        'cache_duration': CACHE_DURATION
-    })
-
 @app.route('/api/status')
 def status():
-    """Lightweight status endpoint"""
+    """Enhanced status endpoint with scheduler information"""
+    last_run = get_last_scheduler_run()
+    
+    # Count articles in database
+    try:
+        article_count = CachedArticle.query.filter(CachedArticle.category != 'system').count()
+        source_count = NewsSource.query.filter_by(is_active=True).count()
+    except:
+        article_count = 0
+        source_count = 0
+    
     return jsonify({
         'status': 'running',
-        'cached': cache_timestamp is not None,
-        'cache_age': int(time.time() - cache_timestamp) if cache_timestamp else 0,
-        'database': 'connected' if db else 'disconnected'
+        'database': 'connected' if db else 'disconnected',
+        'last_scheduler_run': last_run.isoformat() if last_run else None,
+        'cached_articles': article_count,
+        'active_sources': source_count,
+        'scheduler_enabled': True
     })
+
+@app.route('/api/force-fetch')
+def force_fetch():
+    """Emergency manual fetch endpoint (for admin use only)"""
+    try:
+        # Import and run the fetch script
+        from fetch_news import main as fetch_main
+        fetch_main()
+        return jsonify({'status': 'success', 'message': 'Manual fetch completed'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
 
 # Database management routes
 @app.route('/api/sources')
