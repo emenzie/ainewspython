@@ -14,8 +14,8 @@
     <div class="container">
         <header class="header">
             <h1 class="main-title">AI REPORT</h1>
-            <div class="timestamp">Last Updated: {{ current_time }}</div>
-            <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">🌙</button>
+            <div class="timestamp">{{ current_time }}</div>
+            <button class="theme-toggle" id="themeToggle">Dark Mode</button>
         </header>
 
         <hr class="divider">
@@ -135,7 +135,7 @@
     </div>
 
     <script>
-        // Dark mode functionality with localStorage persistence
+        // Simple dark mode functionality with localStorage persistence
         const themeToggle = document.getElementById('themeToggle');
         const body = document.body;
         
@@ -145,39 +145,25 @@
         // Apply saved theme on page load
         if (savedTheme === 'dark') {
             body.setAttribute('data-theme', 'dark');
-            themeToggle.textContent = '☀️';
-            themeToggle.title = 'Toggle Light Mode';
+            themeToggle.textContent = 'Light Mode';
         } else {
             body.setAttribute('data-theme', 'light');
-            themeToggle.textContent = '🌙';
-            themeToggle.title = 'Toggle Dark Mode';
+            themeToggle.textContent = 'Dark Mode';
         }
         
-        // Toggle theme function with fun animation
+        // Toggle theme function
         function toggleTheme() {
             const currentTheme = body.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             
-            // Add fun transition effect
-            themeToggle.style.transform = 'rotate(360deg) scale(1.2)';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
             
-            setTimeout(() => {
-                body.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                
-                if (newTheme === 'dark') {
-                    themeToggle.textContent = '☀️';
-                    themeToggle.title = 'Toggle Light Mode';
-                } else {
-                    themeToggle.textContent = '🌙';
-                    themeToggle.title = 'Toggle Dark Mode';
-                }
-                
-                // Reset transform
-                setTimeout(() => {
-                    themeToggle.style.transform = '';
-                }, 100);
-            }, 150);
+            if (newTheme === 'dark') {
+                themeToggle.textContent = 'Light Mode';
+            } else {
+                themeToggle.textContent = 'Dark Mode';
+            }
         }
         
         // Add click event listener
@@ -189,19 +175,6 @@
                 e.preventDefault();
                 toggleTheme();
             }
-        });
-        
-        // Fun easter egg: double-click for rapid theme switching
-        let clickCount = 0;
-        themeToggle.addEventListener('dblclick', () => {
-            clickCount = 0;
-            const rapidToggle = setInterval(() => {
-                toggleTheme();
-                clickCount++;
-                if (clickCount >= 6) {
-                    clearInterval(rapidToggle);
-                }
-            }, 200);
         });
     </script>
 </body>

@@ -79,27 +79,20 @@ body {
     top: 0;
     right: 0;
     background: none;
-    border: 2px solid var(--text-color);
+    border: none;
     color: var(--text-color);
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
     cursor: pointer;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    user-select: none;
+    font-size: 13px;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    text-decoration: underline;
+    text-decoration-color: var(--text-color);
+    font-weight: 400;
+    padding: 0;
+    transition: opacity 0.2s ease;
 }
 
 .theme-toggle:hover {
-    transform: rotate(180deg) scale(1.1);
-    box-shadow: 0 0 20px var(--text-color);
-}
-
-.theme-toggle:active {
-    transform: rotate(180deg) scale(0.95);
+    opacity: 0.7;
 }
 
 .breaking-banner {
@@ -196,7 +189,7 @@ body {
 .time-ago {
     font-size: 12px;
     color: var(--status-color);
-    font-weight: 350;
+    font-weight: 400;
     margin-left: 15px;
     white-space: nowrap;
 }
@@ -449,9 +442,7 @@ body {
     }
     
     .theme-toggle {
-        width: 40px;
-        height: 40px;
-        font-size: 16px;
+        font-size: 12px;
     }
 }
 
@@ -488,8 +479,6 @@ body {
     }
     
     .theme-toggle {
-        width: 35px;
-        height: 35px;
-        font-size: 14px;
+        font-size: 11px;
     }
 } 
