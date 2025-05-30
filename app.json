@@ -1,0 +1,30 @@
+{
+  "name": "AI News Aggregator",
+  "description": "A Flask-based AI news aggregator with PostgreSQL database",
+  "repository": "https://github.com/yourusername/ainewspython",
+  "logo": "",
+  "keywords": ["python", "flask", "news", "ai", "postgresql"],
+  "image": "heroku/python",
+  "addons": [
+    {
+      "plan": "heroku-postgresql:mini"
+    }
+  ],
+  "env": {
+    "FLASK_ENV": {
+      "description": "Flask environment",
+      "value": "production"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "eco"
+    }
+  },
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ]
+} 

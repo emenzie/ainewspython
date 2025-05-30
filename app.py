@@ -11,10 +11,27 @@ import concurrent.futures
 import threading
 import time
 import os
+from models import db, NewsSource, CachedArticle
 
 app = Flask(__name__)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.jinja_env.auto_reload = True
+
+# Database configuration
+if os.environ.get('DATABASE_URL'):
+    # Production (Heroku)
+    database_url = os.environ.get('DATABASE_URL')
+    if database_url.startswith('postgres://'):
+        database_url = database_url.replace('postgres://', 'postgresql://', 1)
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+else:
+    # Development (local SQLite fallback)
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///news_app.db'
+
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+# Initialize database
+db.init_app(app)
 
 # Enhanced caching configuration
 CACHE_DURATION = 1800  # 30 minutes instead of 5
@@ -22,43 +39,44 @@ CACHE_FILE = 'articles_cache.json'
 RATE_LIMIT_DELAY = 2  # 2 seconds between requests to same domain
 MAX_ARTICLES_PER_SOURCE = 5  # Reduced from 10 to save bandwidth
 
-NEWS_SOURCES = {
+# Default news sources (will be migrated to database)
+DEFAULT_NEWS_SOURCES = {
     'breaking': [
-        'https://techcrunch.com/tag/artificial-intelligence/feed/',
-        'https://www.theverge.com/ai-artificial-intelligence/rss/index.xml',
-        'https://feeds.feedburner.com/venturebeat/SZYF',
-        'https://bensbites.co/rss.xml',
-        'https://tldr.tech/ai/rss',
-        'https://www.therundown.ai/rss',
+        ('TechCrunch AI', 'https://techcrunch.com/tag/artificial-intelligence/feed/'),
+        ('The Verge AI', 'https://www.theverge.com/ai-artificial-intelligence/rss/index.xml'),
+        ('VentureBeat AI', 'https://feeds.feedburner.com/venturebeat/SZYF'),
+        ('Bens Bites', 'https://bensbites.co/rss.xml'),
+        ('TLDR AI', 'https://tldr.tech/ai/rss'),
+        ('The Rundown AI', 'https://www.therundown.ai/rss'),
     ],
     'tech_giants': [
-        'https://techcrunch.com/feed/',
-        'https://www.theverge.com/rss/index.xml',
-        'https://feeds.arstechnica.com/arstechnica/index',
-        'https://www.zdnet.com/topic/artificial-intelligence/rss.xml',
-        'https://ai.meta.com/blog/rss.xml',
-        'https://wired.com/feed/category/ai/latest/rss',
+        ('TechCrunch', 'https://techcrunch.com/feed/'),
+        ('The Verge', 'https://www.theverge.com/rss/index.xml'),
+        ('Ars Technica', 'https://feeds.arstechnica.com/arstechnica/index'),
+        ('ZDNet AI', 'https://www.zdnet.com/topic/artificial-intelligence/rss.xml'),
+        ('Meta AI Blog', 'https://ai.meta.com/blog/rss.xml'),
+        ('Wired AI', 'https://wired.com/feed/category/ai/latest/rss'),
     ],
     'startups_funding': [
-        'https://techcrunch.com/category/startups/feed/',
-        'https://venturebeat.com/category/ai/feed/',
-        'https://aibusiness.com/rss.xml',
-        'https://theresanaiforthat.com/rss',
+        ('TechCrunch Startups', 'https://techcrunch.com/category/startups/feed/'),
+        ('VentureBeat AI', 'https://venturebeat.com/category/ai/feed/'),
+        ('AI Business', 'https://aibusiness.com/rss.xml'),
+        ('Theres An AI For That', 'https://theresanaiforthat.com/rss'),
     ],
     'research_development': [
-        'https://openai.com/blog/rss.xml',
-        'https://huggingface.co/blog/feed.xml',
-        'https://export.arxiv.org/rss/cs.AI',
-        'https://www.technologyreview.com/topic/artificial-intelligence/feed/',
-        'https://stability.ai/blog/rss.xml',
-        'https://mistral.ai/news/rss',
-        'https://latent.space/rss.xml',
+        ('OpenAI Blog', 'https://openai.com/blog/rss.xml'),
+        ('Hugging Face Blog', 'https://huggingface.co/blog/feed.xml'),
+        ('ArXiv AI', 'https://export.arxiv.org/rss/cs.AI'),
+        ('MIT Tech Review AI', 'https://www.technologyreview.com/topic/artificial-intelligence/feed/'),
+        ('Stability AI', 'https://stability.ai/blog/rss.xml'),
+        ('Mistral AI', 'https://mistral.ai/news/rss'),
+        ('Latent Space', 'https://latent.space/rss.xml'),
     ],
     'ai_community': [
-        'https://hn.algolia.com/api/v1/search?query=AI&tags=story&hitsPerPage=10',
-        'https://www.reddit.com/r/MachineLearning/.rss',
-        'https://www.reddit.com/r/artificial/.rss',
-        'https://huggingface.co/spaces/feed',
+        ('Hacker News AI', 'https://hn.algolia.com/api/v1/search?query=AI&tags=story&hitsPerPage=10'),
+        ('r/MachineLearning', 'https://www.reddit.com/r/MachineLearning/.rss'),
+        ('r/artificial', 'https://www.reddit.com/r/artificial/.rss'),
+        ('Hugging Face Spaces', 'https://huggingface.co/spaces/feed'),
     ]
 }
 
@@ -67,6 +85,48 @@ cached_articles = {}
 cache_timestamp = None
 domain_last_request = {}
 seen_articles = set()  # For deduplication
+
+def init_database():
+    """Initialize database with default news sources"""
+    with app.app_context():
+        db.create_all()
+        
+        # Check if we need to populate default sources
+        if NewsSource.query.count() == 0:
+            print("Populating database with default news sources...")
+            for category, sources in DEFAULT_NEWS_SOURCES.items():
+                for name, url in sources:
+                    source = NewsSource(
+                        name=name,
+                        url=url,
+                        category=category,
+                        is_active=True
+                    )
+                    db.session.add(source)
+            
+            try:
+                db.session.commit()
+                print("Default news sources added successfully!")
+            except Exception as e:
+                print(f"Error adding default sources: {e}")
+                db.session.rollback()
+
+def get_news_sources_from_db():
+    """Get active news sources from database, grouped by category"""
+    try:
+        sources = NewsSource.query.filter_by(is_active=True).all()
+        grouped_sources = {}
+        
+        for source in sources:
+            if source.category not in grouped_sources:
+                grouped_sources[source.category] = []
+            grouped_sources[source.category].append(source.url)
+        
+        return grouped_sources
+    except Exception as e:
+        print(f"Error fetching sources from database: {e}")
+        # Fallback to hardcoded sources
+        return {category: [url for name, url in sources] for category, sources in DEFAULT_NEWS_SOURCES.items()}
 
 def load_cache_from_disk():
     """Load cached articles from disk to persist between restarts"""
@@ -96,6 +156,38 @@ def save_cache_to_disk():
             }, f)
     except Exception as e:
         print(f"Error saving cache: {e}")
+
+def save_articles_to_db(articles_dict):
+    """Save articles to database for persistence"""
+    try:
+        with app.app_context():
+            # Clear old cached articles (older than 24 hours)
+            cutoff_time = datetime.utcnow() - timedelta(hours=24)
+            CachedArticle.query.filter(CachedArticle.created_at < cutoff_time).delete()
+            
+            # Save new articles
+            for category, articles in articles_dict.items():
+                for article in articles:
+                    article_hash = get_article_hash(article['title'], article['link'])
+                    
+                    # Check if article already exists
+                    existing = CachedArticle.query.filter_by(article_hash=article_hash).first()
+                    if not existing:
+                        cached_article = CachedArticle(
+                            title=article['title'],
+                            link=article['link'],
+                            source=article['source'],
+                            category=category,
+                            published=article.get('published', ''),
+                            article_hash=article_hash
+                        )
+                        db.session.add(cached_article)
+            
+            db.session.commit()
+    except Exception as e:
+        print(f"Error saving articles to database: {e}")
+        if 'db' in locals():
+            db.session.rollback()
 
 def get_article_hash(title, link):
     """Generate hash for deduplication"""
@@ -234,7 +326,7 @@ def fetch_feed(url):
         return []
 
 def get_all_articles():
-    """Enhanced article aggregation with persistent caching"""
+    """Enhanced article aggregation with persistent caching and database integration"""
     global cached_articles, cache_timestamp, seen_articles
     
     # Load cache from disk on startup
@@ -248,13 +340,15 @@ def get_all_articles():
     # Reset deduplication set for fresh fetch
     seen_articles = set()
     
-    all_articles = {category: [] for category in NEWS_SOURCES.keys()}
+    # Get news sources from database
+    news_sources = get_news_sources_from_db()
+    all_articles = {category: [] for category in news_sources.keys()}
     
     # Reduced concurrency to be more respectful
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
         future_to_category = {}
         
-        for category, urls in NEWS_SOURCES.items():
+        for category, urls in news_sources.items():
             for url in urls:
                 future = executor.submit(fetch_feed, url)
                 future_to_category[future] = category
@@ -297,6 +391,9 @@ def get_all_articles():
     
     # Save to disk for persistence
     save_cache_to_disk()
+    
+    # Save to database for persistence
+    save_articles_to_db(all_articles)
     
     return all_articles
 
@@ -351,10 +448,90 @@ def status():
     return jsonify({
         'status': 'running',
         'cached': cache_timestamp is not None,
-        'cache_age': int(time.time() - cache_timestamp) if cache_timestamp else 0
+        'cache_age': int(time.time() - cache_timestamp) if cache_timestamp else 0,
+        'database': 'connected' if db else 'disconnected'
     })
 
+# Database management routes
+@app.route('/api/sources')
+def get_sources():
+    """Get all news sources"""
+    try:
+        sources = NewsSource.query.all()
+        return jsonify({
+            'status': 'success',
+            'sources': [source.to_dict() for source in sources]
+        })
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/sources', methods=['POST'])
+def add_source():
+    """Add a new news source"""
+    try:
+        from flask import request
+        data = request.get_json()
+        
+        source = NewsSource(
+            name=data['name'],
+            url=data['url'],
+            category=data['category'],
+            is_active=data.get('is_active', True)
+        )
+        
+        db.session.add(source)
+        db.session.commit()
+        
+        return jsonify({
+            'status': 'success',
+            'source': source.to_dict()
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/sources/<int:source_id>', methods=['PUT'])
+def update_source(source_id):
+    """Update a news source"""
+    try:
+        from flask import request
+        data = request.get_json()
+        
+        source = NewsSource.query.get_or_404(source_id)
+        source.name = data.get('name', source.name)
+        source.url = data.get('url', source.url)
+        source.category = data.get('category', source.category)
+        source.is_active = data.get('is_active', source.is_active)
+        source.updated_at = datetime.utcnow()
+        
+        db.session.commit()
+        
+        return jsonify({
+            'status': 'success',
+            'source': source.to_dict()
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/sources/<int:source_id>', methods=['DELETE'])
+def delete_source(source_id):
+    """Delete a news source"""
+    try:
+        source = NewsSource.query.get_or_404(source_id)
+        db.session.delete(source)
+        db.session.commit()
+        
+        return jsonify({'status': 'success'})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
 if __name__ == '__main__':
-    # Load cache on startup
+    # Initialize database and load cache on startup
+    init_database()
     load_cache_from_disk()
-    app.run(debug=True, host='0.0.0.0', port=8080) 
+    
+    # Get port from environment variable for Heroku
+    port = int(os.environ.get('PORT', 8080))
+    app.run(debug=False, host='0.0.0.0', port=port) 
