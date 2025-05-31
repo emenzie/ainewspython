@@ -564,6 +564,47 @@ def get_source_display_name(source):
     
     return source_display_map.get(source, source)
 
+def parse_time_ago_string(time_ago_str):
+    """Parse time ago strings like '2d ago', '5h ago', '30m ago' and return days"""
+    if not time_ago_str or time_ago_str == '':
+        return None
+    
+    try:
+        # Remove 'ago' and strip whitespace
+        time_part = time_ago_str.replace('ago', '').strip()
+        
+        # Extract number and unit
+        import re
+        match = re.match(r'(\d+)([dhm])', time_part)
+        if not match:
+            return None
+        
+        number = int(match.group(1))
+        unit = match.group(2)
+        
+        # Convert to days
+        if unit == 'd':
+            return number
+        elif unit == 'h':
+            return number / 24.0
+        elif unit == 'm':
+            return number / (24.0 * 60.0)
+        else:
+            return None
+    except:
+        return None
+
+def is_article_recent_by_published_string(published_str, max_days=3):
+    """Check if article is recent based on published string like '2d ago'"""
+    if not published_str:
+        return False
+    
+    days_ago = parse_time_ago_string(published_str)
+    if days_ago is None:
+        return False
+    
+    return days_ago <= max_days
+
 def is_article_recent(published_date, max_days=3):
     """Check if article is within the last N days - STRICT filtering"""
     try:
@@ -592,12 +633,12 @@ def is_article_recent(published_date, max_days=3):
         return False
 
 def get_articles_from_database():
-    """Get articles from database cache with STRICT 3-day filtering"""
+    """Get articles from database cache with STRICT 3-day filtering based on actual publication date"""
     try:
         # Get articles from database, excluding system records
         articles_query = CachedArticle.query.filter(
             CachedArticle.category != 'system'
-        ).order_by(CachedArticle.created_at.desc()).limit(1000)  # Get more to filter properly
+        ).order_by(CachedArticle.created_at.desc()).limit(2000)  # Get more to filter properly
         
         cached_articles = articles_query.all()
         
@@ -606,19 +647,14 @@ def get_articles_from_database():
         all_recent_articles = []  # For breaking news selection
         
         for article in cached_articles:
-            # DOUBLE CHECK: Skip articles older than 3 days based on database creation time
-            if not is_article_recent(article.created_at, max_days=3):
+            # CRITICAL: Filter by actual publication date from published string
+            if not is_article_recent_by_published_string(article.published, max_days=3):
                 continue
             
-            # Parse the published date from the article for additional validation
-            try:
-                # Try to parse the published date string if available
-                if article.published and article.published != '':
-                    # Extract actual publication date from published string if possible
-                    # This is a backup check in case the timestamp wasn't properly validated
-                    pass  # We'll rely on the database creation time as primary filter
-            except:
-                pass
+            # Parse days ago for sorting
+            days_ago = parse_time_ago_string(article.published)
+            if days_ago is None or days_ago > 3:
+                continue
             
             # Convert database record to article format with proper source display name
             article_dict = {
@@ -626,7 +662,8 @@ def get_articles_from_database():
                 'link': article.link,
                 'source': get_source_display_name(article.source),
                 'published': article.published,
-                'timestamp': article.created_at,  # Use creation time for sorting
+                'timestamp': article.created_at,  # Keep for fallback
+                'days_ago': days_ago,  # Add for sorting
                 'category': article.category
             }
             
@@ -644,12 +681,18 @@ def get_articles_from_database():
         
         for category in all_categories:
             if category in articles_by_category:
-                # Sort by creation time (most recent first) and limit to 20 articles per category
+                # Sort by actual publication time (shortest time ago first = most recent)
                 sorted_articles = sorted(
                     articles_by_category[category],
-                    key=lambda x: x['timestamp'],
-                    reverse=True
+                    key=lambda x: x['days_ago'] if x['days_ago'] is not None else 999,
+                    reverse=False  # False = shortest time ago first (most recent)
                 )[:20]
+                
+                # Remove the days_ago field before returning
+                for article in sorted_articles:
+                    if 'days_ago' in article:
+                        del article['days_ago']
+                
                 result[category] = sorted_articles
             else:
                 result[category] = []
@@ -657,9 +700,14 @@ def get_articles_from_database():
         # Store all recent articles for breaking news selection (sorted by recency)
         breaking_news_articles = sorted(
             all_recent_articles,
-            key=lambda x: x['timestamp'],
-            reverse=True
+            key=lambda x: x['days_ago'] if x['days_ago'] is not None else 999,
+            reverse=False  # Most recent first
         )[:5]  # Only top 5 most recent for breaking news
+        
+        # Remove the days_ago field from breaking news
+        for article in breaking_news_articles:
+            if 'days_ago' in article:
+                del article['days_ago']
         
         result['_all_recent'] = breaking_news_articles
         
@@ -750,23 +798,31 @@ def force_fetch():
 
 @app.route('/api/cleanup-old-articles')
 def cleanup_old_articles():
-    """Remove all articles older than 3 days from database"""
+    """Remove all articles older than 3 days based on actual publication date"""
     try:
         with app.app_context():
-            # Remove articles older than 3 days (72 hours)
-            cutoff_time = datetime.utcnow() - timedelta(hours=72)
-            old_articles = CachedArticle.query.filter(
-                CachedArticle.created_at < cutoff_time,
+            # Get all articles to check their published dates
+            all_articles = CachedArticle.query.filter(
                 CachedArticle.category != 'system'
-            )
-            count = old_articles.count()
-            old_articles.delete()
+            ).all()
+            
+            articles_to_delete = []
+            
+            for article in all_articles:
+                # Check if article is older than 3 days based on published string
+                if not is_article_recent_by_published_string(article.published, max_days=3):
+                    articles_to_delete.append(article.id)
+            
+            # Delete old articles
+            if articles_to_delete:
+                CachedArticle.query.filter(CachedArticle.id.in_(articles_to_delete)).delete(synchronize_session=False)
+            
             db.session.commit()
             
             return jsonify({
                 'status': 'success', 
-                'message': f'Removed {count} articles older than 3 days',
-                'removed_count': count
+                'message': f'Removed {len(articles_to_delete)} articles older than 3 days based on publication date',
+                'removed_count': len(articles_to_delete)
             })
     except Exception as e:
         db.session.rollback()
