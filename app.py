@@ -182,15 +182,21 @@ def save_articles_to_db(articles_dict):
     """Save articles to database for persistence"""
     try:
         with app.app_context():
-            # Clear old cached articles (older than 48 hours)
-            cutoff_time = datetime.utcnow() - timedelta(hours=48)
+            # Clear old cached articles (older than 3 days = 72 hours)
+            cutoff_time = datetime.utcnow() - timedelta(hours=72)
             CachedArticle.query.filter(CachedArticle.created_at < cutoff_time).delete()
             
-            # Save new articles with 3-day publication filter
+            # Save new articles with strict 3-day publication filter
             for category, articles in articles_dict.items():
                 for article in articles:
-                    # Skip articles that don't have recent publication dates
-                    if article.get('timestamp') and not is_article_recent(article['timestamp'], max_days=3):
+                    # STRICT: Skip articles that don't have recent publication dates
+                    article_timestamp = article.get('timestamp')
+                    if article_timestamp:
+                        # Check if article publication date is within 3 days
+                        if not is_article_recent(article_timestamp, max_days=3):
+                            continue
+                    else:
+                        # If no timestamp, skip the article to be safe
                         continue
                         
                     article_hash = get_article_hash(article['title'], article['link'])
@@ -313,6 +319,11 @@ def fetch_feed(url):
             for hit in data.get('hits', [])[:MAX_ARTICLES_PER_SOURCE]:
                 title = hit.get('title', '')
                 link = hit.get('url', f"https://news.ycombinator.com/item?id={hit.get('objectID', '')}")
+                created_at = hit.get('created_at', None)
+                
+                # STRICT: Check if article is within 3 days
+                if created_at and not is_article_recent(created_at, max_days=3):
+                    continue
                 
                 if title and is_ai_related(title, hit.get('story_text', '')):
                     cleaned_title = clean_title(title)
@@ -320,9 +331,9 @@ def fetch_feed(url):
                         article = {
                             'title': cleaned_title,
                             'link': link,
-                            'published': get_time_ago(hit.get('created_at', '')),
+                            'published': get_time_ago(created_at),
                             'source': 'Hacker News',
-                            'timestamp': hit.get('created_at', None)
+                            'timestamp': created_at
                         }
                         articles.append(article)
             return articles
@@ -359,6 +370,11 @@ def fetch_feed(url):
         for entry in feed.entries[:MAX_ARTICLES_PER_SOURCE]:
             title = entry.title
             link = entry.link
+            published_parsed = getattr(entry, 'published_parsed', None)
+            
+            # STRICT: Check if article is within 3 days
+            if published_parsed and not is_article_recent(published_parsed, max_days=3):
+                continue
             
             if is_ai_related(title, getattr(entry, 'summary', '')):
                 cleaned_title = clean_title(title)
@@ -371,9 +387,9 @@ def fetch_feed(url):
                     article = {
                         'title': cleaned_title,
                         'link': link,
-                        'published': get_time_ago(getattr(entry, 'published_parsed', None)),
+                        'published': get_time_ago(published_parsed),
                         'source': source,
-                        'timestamp': getattr(entry, 'published_parsed', None)
+                        'timestamp': published_parsed
                     }
                     articles.append(article)
         
@@ -549,29 +565,39 @@ def get_source_display_name(source):
     return source_display_map.get(source, source)
 
 def is_article_recent(published_date, max_days=3):
-    """Check if article is within the last N days"""
+    """Check if article is within the last N days - STRICT filtering"""
     try:
         if isinstance(published_date, str):
             pub_date = date_parser.parse(published_date)
         elif hasattr(published_date, '__iter__') and len(published_date) >= 6:
             pub_date = datetime(*published_date[:6])
+        elif isinstance(published_date, datetime):
+            pub_date = published_date
         else:
-            return True  # If we can't parse the date, include it
+            # If we can't parse the date, REJECT it to be safe
+            return False
         
-        now = datetime.now(pub_date.tzinfo) if pub_date.tzinfo else datetime.now()
+        # Ensure we have timezone info for comparison
+        if pub_date.tzinfo is None:
+            pub_date = pytz.UTC.localize(pub_date)
+        
+        now = datetime.now(pytz.UTC)
         diff = now - pub_date
         
-        return diff.days <= max_days
-    except:
-        return True  # If parsing fails, include the article
+        # STRICT: Only allow articles within max_days
+        return diff.days <= max_days and diff.total_seconds() >= 0
+    except Exception as e:
+        # If parsing fails, REJECT the article to be safe
+        print(f"Date parsing failed for {published_date}: {e}")
+        return False
 
 def get_articles_from_database():
-    """Get articles from database cache instead of fetching live"""
+    """Get articles from database cache with STRICT 3-day filtering"""
     try:
         # Get articles from database, excluding system records
         articles_query = CachedArticle.query.filter(
             CachedArticle.category != 'system'
-        ).order_by(CachedArticle.created_at.desc()).limit(500)  # Increased limit to ensure we have enough recent articles
+        ).order_by(CachedArticle.created_at.desc()).limit(1000)  # Get more to filter properly
         
         cached_articles = articles_query.all()
         
@@ -580,9 +606,19 @@ def get_articles_from_database():
         all_recent_articles = []  # For breaking news selection
         
         for article in cached_articles:
-            # Skip articles older than 3 days based on creation time
+            # DOUBLE CHECK: Skip articles older than 3 days based on database creation time
             if not is_article_recent(article.created_at, max_days=3):
                 continue
+            
+            # Parse the published date from the article for additional validation
+            try:
+                # Try to parse the published date string if available
+                if article.published and article.published != '':
+                    # Extract actual publication date from published string if possible
+                    # This is a backup check in case the timestamp wasn't properly validated
+                    pass  # We'll rely on the database creation time as primary filter
+            except:
+                pass
             
             # Convert database record to article format with proper source display name
             article_dict = {
@@ -590,7 +626,7 @@ def get_articles_from_database():
                 'link': article.link,
                 'source': get_source_display_name(article.source),
                 'published': article.published,
-                'timestamp': article.created_at,
+                'timestamp': article.created_at,  # Use creation time for sorting
                 'category': article.category
             }
             
@@ -608,22 +644,24 @@ def get_articles_from_database():
         
         for category in all_categories:
             if category in articles_by_category:
-                # Sort by creation time and limit to 20 articles per category
+                # Sort by creation time (most recent first) and limit to 20 articles per category
                 sorted_articles = sorted(
                     articles_by_category[category],
                     key=lambda x: x['timestamp'],
                     reverse=True
-                )[:20]  # Increased from 8 to 20
+                )[:20]
                 result[category] = sorted_articles
             else:
                 result[category] = []
         
-        # Store all recent articles for breaking news selection
-        result['_all_recent'] = sorted(
+        # Store all recent articles for breaking news selection (sorted by recency)
+        breaking_news_articles = sorted(
             all_recent_articles,
             key=lambda x: x['timestamp'],
             reverse=True
-        )
+        )[:5]  # Only top 5 most recent for breaking news
+        
+        result['_all_recent'] = breaking_news_articles
         
         return result
         
@@ -708,6 +746,30 @@ def force_fetch():
         fetch_main()
         return jsonify({'status': 'success', 'message': 'Manual fetch completed'})
     except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/cleanup-old-articles')
+def cleanup_old_articles():
+    """Remove all articles older than 3 days from database"""
+    try:
+        with app.app_context():
+            # Remove articles older than 3 days (72 hours)
+            cutoff_time = datetime.utcnow() - timedelta(hours=72)
+            old_articles = CachedArticle.query.filter(
+                CachedArticle.created_at < cutoff_time,
+                CachedArticle.category != 'system'
+            )
+            count = old_articles.count()
+            old_articles.delete()
+            db.session.commit()
+            
+            return jsonify({
+                'status': 'success', 
+                'message': f'Removed {count} articles older than 3 days',
+                'removed_count': count
+            })
+    except Exception as e:
+        db.session.rollback()
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
 # Database management routes
