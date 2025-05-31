@@ -177,13 +177,17 @@ def save_articles_to_db(articles_dict):
     """Save articles to database for persistence"""
     try:
         with app.app_context():
-            # Clear old cached articles (older than 24 hours)
-            cutoff_time = datetime.utcnow() - timedelta(hours=24)
+            # Clear old cached articles (older than 48 hours)
+            cutoff_time = datetime.utcnow() - timedelta(hours=48)
             CachedArticle.query.filter(CachedArticle.created_at < cutoff_time).delete()
             
-            # Save new articles
+            # Save new articles with 3-day publication filter
             for category, articles in articles_dict.items():
                 for article in articles:
+                    # Skip articles that don't have recent publication dates
+                    if article.get('timestamp') and not is_article_recent(article['timestamp'], max_days=3):
+                        continue
+                        
                     article_hash = get_article_hash(article['title'], article['link'])
                     
                     # Check if article already exists
@@ -568,13 +572,12 @@ def get_articles_from_database():
         
         # Group articles by category
         articles_by_category = {}
+        all_recent_articles = []  # For breaking news selection
+        
         for article in cached_articles:
-            # Skip articles older than 3 days
+            # Skip articles older than 3 days based on creation time
             if not is_article_recent(article.created_at, max_days=3):
                 continue
-                
-            if article.category not in articles_by_category:
-                articles_by_category[article.category] = []
             
             # Convert database record to article format with proper source display name
             article_dict = {
@@ -582,9 +585,17 @@ def get_articles_from_database():
                 'link': article.link,
                 'source': get_source_display_name(article.source),
                 'published': article.published,
-                'timestamp': article.created_at
+                'timestamp': article.created_at,
+                'category': article.category
             }
+            
+            # Add to category-specific list
+            if article.category not in articles_by_category:
+                articles_by_category[article.category] = []
             articles_by_category[article.category].append(article_dict)
+            
+            # Add to all articles list for breaking news
+            all_recent_articles.append(article_dict)
         
         # Limit articles per category and ensure all categories exist
         all_categories = ['tech_media', 'research_labs', 'ai_community', 'business_funding', 'newsletters_blogs']
@@ -602,6 +613,13 @@ def get_articles_from_database():
             else:
                 result[category] = []
         
+        # Store all recent articles for breaking news selection
+        result['_all_recent'] = sorted(
+            all_recent_articles,
+            key=lambda x: x['timestamp'],
+            reverse=True
+        )
+        
         return result
         
     except Exception as e:
@@ -612,7 +630,8 @@ def get_articles_from_database():
             'research_labs': [],
             'ai_community': [],
             'business_funding': [],
-            'newsletters_blogs': []
+            'newsletters_blogs': [],
+            '_all_recent': []
         }
 
 @app.route('/')
@@ -634,17 +653,12 @@ def index():
     else:
         current_time = None
     
-    # Create breaking news from the 5 most recent articles across all categories
-    breaking_news = []
-    for category_articles in articles.values():
-        breaking_news.extend(category_articles)
+    # Get breaking news from the 5 most recent articles (by database insertion time, which reflects fetch recency)
+    breaking_news = articles.get('_all_recent', [])[:5]
     
-    # Sort by timestamp and take the 5 most recent
-    breaking_news = sorted(
-        breaking_news, 
-        key=lambda x: x.get('timestamp', datetime.min), 
-        reverse=True
-    )[:5]
+    # Remove the internal _all_recent key before sending to template
+    if '_all_recent' in articles:
+        del articles['_all_recent']
     
     return render_template('index.html', 
                          articles=articles, 
