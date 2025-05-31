@@ -34,7 +34,7 @@
                 <div class="breaking-item">
                     <div class="breaking-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="breaking-link">{{ article.title }}</a>
-                        <span class="breaking-source"> - {{ article.source }}</span>
+                        <div class="breaking-source">{{ article.source }}</div>
                     </div>
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
@@ -50,7 +50,7 @@
                 <div class="news-item">
                     <div class="news-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                        <span class="news-source"> - {{ article.source }}</span>
+                        <div class="news-source">{{ article.source }}</div>
                     </div>
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
@@ -58,12 +58,12 @@
             </div>
 
             <div class="column">
-                <h3 class="column-title">AI COMMUNITY [REDDIT ETC]</h3>
+                <h3 class="column-title">AI COMMUNITY</h3>
                 {% for article in articles.ai_community[:10] %}
                 <div class="news-item">
                     <div class="news-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                        <span class="news-source"> - {{ article.source }}</span>
+                        <div class="news-source">{{ article.source }}</div>
                     </div>
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
@@ -78,7 +78,7 @@
                 <div class="news-item">
                     <div class="news-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                        <span class="news-source"> - {{ article.source }}</span>
+                        <div class="news-source">{{ article.source }}</div>
                     </div>
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
@@ -91,7 +91,7 @@
                 <div class="news-item">
                     <div class="news-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                        <span class="news-source"> - {{ article.source }}</span>
+                        <div class="news-source">{{ article.source }}</div>
                     </div>
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
@@ -156,9 +156,9 @@
                         
                         // Format options for local time display
                         const options = {
-                            weekday: 'short',
+                            weekday: 'long',
                             year: 'numeric',
-                            month: 'short',
+                            month: 'long',
                             day: 'numeric',
                             hour: 'numeric',
                             minute: '2-digit',
@@ -167,7 +167,7 @@
                         };
                         
                         const localTime = date.toLocaleString('en-US', options);
-                        lastUpdatedElement.textContent = `Auto-updated: ${localTime}`;
+                        lastUpdatedElement.textContent = `The leading AI news aggregator, updated every hour. Last updated: ${localTime}`;
                     } catch (error) {
                         console.error('Error formatting time:', error);
                         lastUpdatedElement.textContent = 'Auto-updated: Recently';

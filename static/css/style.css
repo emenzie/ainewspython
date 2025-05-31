@@ -5,13 +5,15 @@
     --border-color: #e0e0e0;
     --light-border: #f0f0f0;
     --breaking-bg: #fafafa;
-    --timestamp-color: #666;
+    --timestamp-color: #000;
     --subtitle-color: #555;
     --status-color: #999;
     --footer-color: #666;
     --btn-bg: #000;
     --btn-text: #fff;
     --btn-hover: #333;
+    --source-color: #000;
+    --time-color: #000;
 }
 
 [data-theme="dark"] {
@@ -21,13 +23,15 @@
     --border-color: #333;
     --light-border: #222;
     --breaking-bg: #111;
-    --timestamp-color: #aaa;
+    --timestamp-color: #000;
     --subtitle-color: #bbb;
     --status-color: #888;
     --footer-color: #aaa;
     --btn-bg: #fff;
     --btn-text: #000;
     --btn-hover: #ddd;
+    --source-color: #000;
+    --time-color: #000;
 }
 
 * {
@@ -72,6 +76,10 @@ body {
     color: var(--timestamp-color);
     margin-bottom: 15px;
     font-weight: 300;
+}
+
+#lastUpdated {
+    color: var(--timestamp-color);
 }
 
 .theme-toggle {
@@ -183,10 +191,11 @@ body {
 
 .breaking-source {
     font-size: 12px;
-    color: var(--status-color);
+    color: var(--source-color);
     font-weight: 500;
     font-style: italic;
-    display: inline;
+    display: block;
+    margin-top: 4px;
 }
 
 .external-link {
@@ -197,7 +206,7 @@ body {
 
 .time-ago {
     font-size: 12px;
-    color: var(--status-color);
+    color: var(--time-color);
     font-weight: 400;
     margin-left: 15px;
     white-space: nowrap;
@@ -264,10 +273,11 @@ body {
 
 .news-source {
     font-size: 12px;
-    color: var(--status-color);
+    color: var(--source-color);
     font-weight: 500;
     font-style: italic;
-    display: inline;
+    display: block;
+    margin-top: 4px;
 }
 
 .community-section {
