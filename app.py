@@ -633,7 +633,7 @@ def is_article_recent(published_date, max_days=3):
         return False
 
 def get_articles_from_database():
-    """Get articles from database cache with STRICT 3-day filtering based on actual publication date"""
+    """Get articles from database cache with category-specific filtering"""
     try:
         # Get articles from database, excluding system records
         articles_query = CachedArticle.query.filter(
@@ -642,18 +642,45 @@ def get_articles_from_database():
         
         cached_articles = articles_query.all()
         
-        # Group articles by category
+        # Group articles by category with different filtering rules
         articles_by_category = {}
-        all_recent_articles = []  # For breaking news selection
+        all_recent_articles = []  # For breaking news selection (3-day limit)
+        
+        # Categories that get combined into 'research_business' with 7-day filtering
+        extended_categories = ['research_labs', 'business_funding', 'newsletters_blogs']
+        # Categories that keep 3-day filtering
+        strict_categories = ['tech_media', 'ai_community']
         
         for article in cached_articles:
-            # CRITICAL: Filter by actual publication date from published string
-            if not is_article_recent_by_published_string(article.published, max_days=3):
-                continue
-            
-            # Parse days ago for sorting
-            days_ago = parse_time_ago_string(article.published)
-            if days_ago is None or days_ago > 3:
+            # Determine filtering based on category
+            if article.category in extended_categories:
+                # Use 7-day filtering for research/business categories
+                max_days = 7
+                if not is_article_recent_by_published_string(article.published, max_days=7):
+                    continue
+                
+                # Parse days ago for sorting
+                days_ago = parse_time_ago_string(article.published)
+                if days_ago is None or days_ago > 7:
+                    continue
+                
+                # Map to combined category
+                display_category = 'research_business'
+            elif article.category in strict_categories:
+                # Use 3-day filtering for tech/community categories
+                max_days = 3
+                if not is_article_recent_by_published_string(article.published, max_days=3):
+                    continue
+                
+                # Parse days ago for sorting
+                days_ago = parse_time_ago_string(article.published)
+                if days_ago is None or days_ago > 3:
+                    continue
+                
+                # Keep original category
+                display_category = article.category
+            else:
+                # Skip unknown categories
                 continue
             
             # Create article data for sorting (with days_ago for internal use)
@@ -663,20 +690,22 @@ def get_articles_from_database():
                 'source': get_source_display_name(article.source),
                 'published': article.published,
                 'timestamp': article.created_at,
-                'category': article.category,
+                'category': display_category,
+                'original_category': article.category,  # Keep track of original
                 'days_ago': days_ago  # Keep for sorting
             }
             
             # Add to category-specific list
-            if article.category not in articles_by_category:
-                articles_by_category[article.category] = []
-            articles_by_category[article.category].append(article_data)
+            if display_category not in articles_by_category:
+                articles_by_category[display_category] = []
+            articles_by_category[display_category].append(article_data)
             
-            # Add to all articles list for breaking news
-            all_recent_articles.append(article_data)
+            # Add to breaking news only if within 3 days (strict categories only)
+            if article.category in strict_categories:
+                all_recent_articles.append(article_data)
         
-        # Limit articles per category and ensure all categories exist
-        all_categories = ['tech_media', 'research_labs', 'ai_community', 'business_funding', 'newsletters_blogs']
+        # Define the new category structure
+        all_categories = ['tech_media', 'ai_community', 'research_business']
         result = {}
         
         for category in all_categories:
@@ -688,7 +717,7 @@ def get_articles_from_database():
                     reverse=False  # False = shortest time ago first (most recent)
                 )[:20]
                 
-                # Create clean copies without days_ago for output
+                # Create clean copies without internal fields for output
                 clean_articles = []
                 for article in sorted_articles:
                     clean_article = {
@@ -731,13 +760,11 @@ def get_articles_from_database():
         
     except Exception as e:
         print(f"Error getting articles from database: {e}")
-        # Fallback to empty structure
+        # Fallback to empty structure with new categories
         return {
             'tech_media': [],
-            'research_labs': [],
             'ai_community': [],
-            'business_funding': [],
-            'newsletters_blogs': [],
+            'research_business': [],
             '_all_recent': []
         }
 
@@ -775,7 +802,7 @@ def index():
 @app.route('/test')
 def test():
     return render_template('index.html', 
-                         articles={'tech_media': [], 'research_labs': [], 'ai_community': [], 'business_funding': [], 'newsletters_blogs': []}, 
+                         articles={'tech_media': [], 'ai_community': [], 'research_business': []}, 
                          breaking_news=[],
                          current_time="TEST TIME")
 
@@ -814,7 +841,7 @@ def force_fetch():
 
 @app.route('/api/cleanup-old-articles')
 def cleanup_old_articles():
-    """Remove all articles older than 3 days based on actual publication date"""
+    """Remove old articles based on category-specific rules"""
     try:
         with app.app_context():
             # Get all articles to check their published dates
@@ -824,10 +851,25 @@ def cleanup_old_articles():
             
             articles_to_delete = []
             
+            # Categories that get 7-day filtering
+            extended_categories = ['research_labs', 'business_funding', 'newsletters_blogs']
+            # Categories that get 3-day filtering
+            strict_categories = ['tech_media', 'ai_community']
+            
             for article in all_articles:
-                # Check if article is older than 3 days based on published string
-                if not is_article_recent_by_published_string(article.published, max_days=3):
-                    articles_to_delete.append(article.id)
+                # Apply different filtering rules based on category
+                if article.category in extended_categories:
+                    # 7-day filtering for research/business categories
+                    if not is_article_recent_by_published_string(article.published, max_days=7):
+                        articles_to_delete.append(article.id)
+                elif article.category in strict_categories:
+                    # 3-day filtering for tech/community categories
+                    if not is_article_recent_by_published_string(article.published, max_days=3):
+                        articles_to_delete.append(article.id)
+                else:
+                    # Unknown categories - use 3-day filtering as default
+                    if not is_article_recent_by_published_string(article.published, max_days=3):
+                        articles_to_delete.append(article.id)
             
             # Delete old articles
             if articles_to_delete:
@@ -837,7 +879,7 @@ def cleanup_old_articles():
             
             return jsonify({
                 'status': 'success', 
-                'message': f'Removed {len(articles_to_delete)} articles older than 3 days based on publication date',
+                'message': f'Removed {len(articles_to_delete)} old articles (3-day limit for tech/community, 7-day limit for research/business)',
                 'removed_count': len(articles_to_delete)
             })
     except Exception as e:

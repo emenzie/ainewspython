@@ -58,21 +58,6 @@
             </div>
 
             <div class="column">
-                <h3 class="column-title">RESEARCH LABS</h3>
-                {% for article in articles.research_labs[:20] %}
-                <div class="news-item">
-                    <div class="news-content">
-                        <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                        <div class="news-source">{{ article.source }}</div>
-                    </div>
-                    <div class="time-ago">{{ article.published }}</div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <div class="content-grid">
-            <div class="column">
                 <h3 class="column-title">AI COMMUNITY</h3>
                 {% for article in articles.ai_community[:20] %}
                 <div class="news-item">
@@ -86,8 +71,8 @@
             </div>
 
             <div class="column">
-                <h3 class="column-title">BUSINESS & FUNDING</h3>
-                {% for article in articles.business_funding[:20] %}
+                <h3 class="column-title">RESEARCH & BUSINESS</h3>
+                {% for article in articles.research_business[:20] %}
                 <div class="news-item">
                     <div class="news-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
@@ -96,25 +81,6 @@
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
                 {% endfor %}
-            </div>
-        </div>
-
-        <div class="content-grid">
-            <div class="column">
-                <h3 class="column-title">NEWSLETTERS & BLOGS</h3>
-                {% for article in articles.newsletters_blogs[:20] %}
-                <div class="news-item">
-                    <div class="news-content">
-                        <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                        <div class="news-source">{{ article.source }}</div>
-                    </div>
-                    <div class="time-ago">{{ article.published }}</div>
-                </div>
-                {% endfor %}
-            </div>
-
-            <div class="column">
-                <!-- Empty column for layout balance -->
             </div>
         </div>
 
@@ -136,18 +102,6 @@
                     <a href="https://venturebeat.com" target="_blank" rel="noopener" class="source-link">VentureBeat AI</a>
                 </div>
                 <div class="sources-column">
-                    <h4 class="sources-category">RESEARCH LABS</h4>
-                    <a href="https://openai.com/blog" target="_blank" rel="noopener" class="source-link">OpenAI</a>
-                    <a href="https://ai.googleblog.com" target="_blank" rel="noopener" class="source-link">Google AI</a>
-                    <a href="https://anthropic.com/news" target="_blank" rel="noopener" class="source-link">Anthropic</a>
-                    <a href="https://deepmind.com/blog" target="_blank" rel="noopener" class="source-link">DeepMind</a>
-                    <a href="https://huggingface.co/blog" target="_blank" rel="noopener" class="source-link">Hugging Face</a>
-                    <a href="https://ai.meta.com" target="_blank" rel="noopener" class="source-link">Meta AI</a>
-                    <a href="https://stability.ai" target="_blank" rel="noopener" class="source-link">Stability AI</a>
-                    <a href="https://mistral.ai" target="_blank" rel="noopener" class="source-link">Mistral AI</a>
-                    <a href="https://allenai.org" target="_blank" rel="noopener" class="source-link">Allen Institute for AI</a>
-                </div>
-                <div class="sources-column">
                     <h4 class="sources-category">AI COMMUNITY</h4>
                     <a href="https://news.ycombinator.com" target="_blank" rel="noopener" class="source-link">Hacker News</a>
                     <a href="https://reddit.com/r/MachineLearning" target="_blank" rel="noopener" class="source-link">r/MachineLearning</a>
@@ -158,17 +112,22 @@
                     <a href="https://producthunt.com/topics/artificial-intelligence" target="_blank" rel="noopener" class="source-link">Product Hunt AI</a>
                 </div>
                 <div class="sources-column">
-                    <h4 class="sources-category">BUSINESS & FUNDING</h4>
+                    <h4 class="sources-category">RESEARCH & BUSINESS</h4>
+                    <a href="https://openai.com/blog" target="_blank" rel="noopener" class="source-link">OpenAI</a>
+                    <a href="https://ai.googleblog.com" target="_blank" rel="noopener" class="source-link">Google AI</a>
+                    <a href="https://anthropic.com/news" target="_blank" rel="noopener" class="source-link">Anthropic</a>
+                    <a href="https://deepmind.com/blog" target="_blank" rel="noopener" class="source-link">DeepMind</a>
+                    <a href="https://huggingface.co/blog" target="_blank" rel="noopener" class="source-link">Hugging Face</a>
+                    <a href="https://ai.meta.com" target="_blank" rel="noopener" class="source-link">Meta AI</a>
+                    <a href="https://stability.ai" target="_blank" rel="noopener" class="source-link">Stability AI</a>
+                    <a href="https://mistral.ai" target="_blank" rel="noopener" class="source-link">Mistral AI</a>
+                    <a href="https://allenai.org" target="_blank" rel="noopener" class="source-link">Allen Institute for AI</a>
                     <a href="https://techcrunch.com/category/startups" target="_blank" rel="noopener" class="source-link">TechCrunch Startups</a>
-                    <a href="https://venturebeat.com/category/ai" target="_blank" rel="noopener" class="source-link">VentureBeat AI</a>
                     <a href="https://aibusiness.com" target="_blank" rel="noopener" class="source-link">AI Business</a>
                     <a href="https://technologyreview.com" target="_blank" rel="noopener" class="source-link">MIT Tech Review</a>
                     <a href="https://forbes.com/ai" target="_blank" rel="noopener" class="source-link">Forbes AI</a>
                     <a href="https://a16z.com" target="_blank" rel="noopener" class="source-link">Andreessen Horowitz</a>
                     <a href="https://notboring.co" target="_blank" rel="noopener" class="source-link">Not Boring</a>
-                </div>
-                <div class="sources-column">
-                    <h4 class="sources-category">NEWSLETTERS & BLOGS</h4>
                     <a href="https://bensbites.co" target="_blank" rel="noopener" class="source-link">Ben's Bites</a>
                     <a href="https://tldr.tech/ai" target="_blank" rel="noopener" class="source-link">TLDR AI</a>
                     <a href="https://therundown.ai" target="_blank" rel="noopener" class="source-link">The Rundown AI</a>
