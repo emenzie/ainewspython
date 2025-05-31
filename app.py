@@ -50,34 +50,51 @@ DEFAULT_NEWS_SOURCES = {
         ('TLDR AI', 'https://tldr.tech/ai/rss'),
         ('The Rundown AI', 'https://www.therundown.ai/rss'),
     ],
-    'tech_giants': [
+    'tech_media': [
         ('TechCrunch', 'https://techcrunch.com/feed/'),
         ('The Verge', 'https://www.theverge.com/rss/index.xml'),
         ('Ars Technica', 'https://feeds.arstechnica.com/arstechnica/index'),
-        ('ZDNet AI', 'https://www.zdnet.com/topic/artificial-intelligence/rss.xml'),
-        ('Meta AI Blog', 'https://ai.meta.com/blog/rss.xml'),
-        ('Wired AI', 'https://wired.com/feed/category/ai/latest/rss'),
+        ('Wired', 'https://wired.com/feed/category/ai/latest/rss'),
+        ('Bloomberg Technology', 'https://feeds.bloomberg.com/technology/news.rss'),
+        ('Reuters Technology', 'https://www.reuters.com/technology/rss'),
+        ('CNBC Tech', 'https://www.cnbc.com/id/19854910/device/rss/rss.html'),
+        ('Fast Company AI', 'https://www.fastcompany.com/artificial-intelligence/rss'),
     ],
-    'startups_funding': [
-        ('TechCrunch Startups', 'https://techcrunch.com/category/startups/feed/'),
-        ('VentureBeat AI', 'https://venturebeat.com/category/ai/feed/'),
-        ('AI Business', 'https://aibusiness.com/rss.xml'),
-        ('Theres An AI For That', 'https://theresanaiforthat.com/rss'),
-    ],
-    'research_development': [
+    'research_labs': [
         ('OpenAI Blog', 'https://openai.com/blog/rss.xml'),
+        ('Google AI Blog', 'https://ai.googleblog.com/feeds/posts/default'),
+        ('Anthropic Blog', 'https://www.anthropic.com/news/rss'),
+        ('DeepMind Blog', 'https://www.deepmind.com/blog/rss.xml'),
         ('Hugging Face Blog', 'https://huggingface.co/blog/feed.xml'),
-        ('ArXiv AI', 'https://export.arxiv.org/rss/cs.AI'),
-        ('MIT Tech Review AI', 'https://www.technologyreview.com/topic/artificial-intelligence/feed/'),
+        ('Meta AI Blog', 'https://ai.meta.com/blog/rss.xml'),
         ('Stability AI', 'https://stability.ai/blog/rss.xml'),
         ('Mistral AI', 'https://mistral.ai/news/rss'),
-        ('Latent Space', 'https://latent.space/rss.xml'),
+        ('Allen Institute AI', 'https://allenai.org/news/rss'),
     ],
     'ai_community': [
         ('Hacker News AI', 'https://hn.algolia.com/api/v1/search?query=AI&tags=story&hitsPerPage=10'),
         ('r/MachineLearning', 'https://www.reddit.com/r/MachineLearning/.rss'),
         ('r/artificial', 'https://www.reddit.com/r/artificial/.rss'),
-        ('Hugging Face Spaces', 'https://huggingface.co/spaces/feed'),
+        ('Medium AI', 'https://medium.com/feed/topic/artificial-intelligence'),
+        ('Papers with Code', 'https://paperswithcode.com/latest/rss'),
+        ('ArXiv AI', 'https://export.arxiv.org/rss/cs.AI'),
+        ('Product Hunt AI', 'https://www.producthunt.com/topics/artificial-intelligence/rss'),
+    ],
+    'business_funding': [
+        ('TechCrunch Startups', 'https://techcrunch.com/category/startups/feed/'),
+        ('VentureBeat AI', 'https://venturebeat.com/category/ai/feed/'),
+        ('AI Business', 'https://aibusiness.com/rss.xml'),
+        ('MIT Tech Review AI', 'https://www.technologyreview.com/topic/artificial-intelligence/feed/'),
+        ('Forbes AI', 'https://www.forbes.com/ai/rss/'),
+        ('A16Z AI', 'https://a16z.com/tag/ai/feed/'),
+        ('Not Boring', 'https://www.notboring.co/feed'),
+    ],
+    'newsletters_blogs': [
+        ('Latent Space', 'https://latent.space/rss.xml'),
+        ('Import AI', 'https://jack-clark.net/feed/'),
+        ('AI Snake Oil', 'https://aisnakeoil.substack.com/feed'),
+        ('Artificial Ignorance', 'https://www.artificialignorance.net/feed'),
+        ('Theres An AI For That', 'https://theresanaiforthat.com/rss'),
     ]
 }
 
@@ -473,6 +490,24 @@ def get_source_display_name(source):
         'AI Business': 'AI Business',
         'There\'s An AI': 'There\'s An AI',
         'Hacker News': 'Hacker News',
+        # New sources
+        'Google AI': 'Google AI',
+        'Anthropic': 'Anthropic',
+        'DeepMind': 'DeepMind',
+        'Bloomberg': 'Bloomberg',
+        'Reuters': 'Reuters',
+        'CNBC': 'CNBC',
+        'Fast Company': 'Fast Company',
+        'Forbes': 'Forbes',
+        'Medium': 'Medium',
+        'Papers with Code': 'Papers with Code',
+        'Product Hunt': 'Product Hunt',
+        'A16Z': 'Andreessen Horowitz',
+        'Not Boring': 'Not Boring',
+        'Import AI': 'Import AI',
+        'AI Snake Oil': 'AI Snake Oil',
+        'Artificial Ignorance': 'Artificial Ignorance',
+        'Allen Institute': 'Allen Institute for AI',
         # Legacy mappings for old data
         'TC': 'TechCrunch',
         'VERGE': 'The Verge',
@@ -498,7 +533,11 @@ def get_source_display_name(source):
         'TECHCRUNCH': 'TechCrunch',
         'THEVERGE': 'The Verge',
         'ARSTECHNICA': 'Ars Technica',
-        'VENTUREBEAT': 'VentureBeat'
+        'VENTUREBEAT': 'VentureBeat',
+        'BLOOMBERG': 'Bloomberg',
+        'REUTERS': 'Reuters',
+        'FORBES': 'Forbes',
+        'MEDIUM': 'Medium'
     }
     
     return source_display_map.get(source, source)
@@ -530,7 +569,7 @@ def get_articles_from_database():
             articles_by_category[article.category].append(article_dict)
         
         # Limit articles per category and ensure all categories exist
-        all_categories = ['breaking', 'tech_giants', 'startups_funding', 'research_development', 'ai_community']
+        all_categories = ['breaking', 'tech_media', 'research_labs', 'ai_community', 'business_funding', 'newsletters_blogs']
         result = {}
         
         for category in all_categories:
@@ -552,10 +591,11 @@ def get_articles_from_database():
         # Fallback to empty structure
         return {
             'breaking': [],
-            'tech_giants': [],
-            'startups_funding': [],
-            'research_development': [],
-            'ai_community': []
+            'tech_media': [],
+            'research_labs': [],
+            'ai_community': [],
+            'business_funding': [],
+            'newsletters_blogs': []
         }
 
 @app.route('/')
@@ -597,7 +637,7 @@ def index():
 @app.route('/test')
 def test():
     return render_template('index.html', 
-                         articles={'tech_giants': [], 'ai_community': [], 'startups_funding': [], 'research_development': []}, 
+                         articles={'tech_media': [], 'ai_community': [], 'business_funding': [], 'research_labs': []}, 
                          breaking_news=[],
                          current_time="TEST TIME")
 

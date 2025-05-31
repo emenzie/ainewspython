@@ -45,8 +45,8 @@
 
         <div class="content-grid">
             <div class="column">
-                <h3 class="column-title">AI LATEST NEWS</h3>
-                {% for article in articles.tech_giants[:10] %}
+                <h3 class="column-title">TECH & MEDIA</h3>
+                {% for article in articles.tech_media[:10] %}
                 <div class="news-item">
                     <div class="news-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
@@ -58,8 +58,8 @@
             </div>
 
             <div class="column">
-                <h3 class="column-title">AI COMMUNITY</h3>
-                {% for article in articles.ai_community[:10] %}
+                <h3 class="column-title">RESEARCH LABS</h3>
+                {% for article in articles.research_labs[:10] %}
                 <div class="news-item">
                     <div class="news-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
@@ -73,8 +73,8 @@
 
         <div class="content-grid">
             <div class="column">
-                <h3 class="column-title">AI STARTUPS & FUNDING</h3>
-                {% for article in articles.startups_funding[:10] %}
+                <h3 class="column-title">AI COMMUNITY</h3>
+                {% for article in articles.ai_community[:10] %}
                 <div class="news-item">
                     <div class="news-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
@@ -86,8 +86,8 @@
             </div>
 
             <div class="column">
-                <h3 class="column-title">AI RESEARCH & DEVELOPMENT</h3>
-                {% for article in articles.research_development[:10] %}
+                <h3 class="column-title">BUSINESS & FUNDING</h3>
+                {% for article in articles.business_funding[:10] %}
                 <div class="news-item">
                     <div class="news-content">
                         <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
@@ -96,6 +96,25 @@
                     <div class="time-ago">{{ article.published }}</div>
                 </div>
                 {% endfor %}
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="column">
+                <h3 class="column-title">NEWSLETTERS & BLOGS</h3>
+                {% for article in articles.newsletters_blogs[:10] %}
+                <div class="news-item">
+                    <div class="news-content">
+                        <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                        <div class="news-source">{{ article.source }}</div>
+                    </div>
+                    <div class="time-ago">{{ article.published }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="column">
+                <!-- Empty column for layout balance -->
             </div>
         </div>
 

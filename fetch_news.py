@@ -20,8 +20,8 @@ DELAY_BETWEEN_REQUESTS = 3  # Longer delay between requests
 MAX_ARTICLES_PER_SOURCE = 8  # More articles per fetch since we fetch less frequently
 
 # Source categories and their fetch frequencies
-FREQUENT_SOURCES = ['breaking', 'tech_giants']  # Every 1 hour
-BLOG_SOURCES = ['startups_funding', 'research_development', 'ai_community']  # Every 12 hours
+FREQUENT_SOURCES = ['breaking', 'tech_media']  # Every 1 hour
+BLOG_SOURCES = ['research_labs', 'ai_community', 'business_funding', 'newsletters_blogs']  # Every 12 hours
 
 def add_random_delay():
     """Add random delay to appear more human-like"""
@@ -140,7 +140,25 @@ def fetch_with_stealth(url, category):
             'latent.space': 'Latent Space',
             'aibusiness.com': 'AI Business',
             'theresanaiforthat.com': 'There\'s An AI',
-            'news.ycombinator.com': 'Hacker News'
+            'news.ycombinator.com': 'Hacker News',
+            # New sources
+            'ai.googleblog.com': 'Google AI',
+            'anthropic.com': 'Anthropic',
+            'deepmind.com': 'DeepMind',
+            'bloomberg.com': 'Bloomberg',
+            'reuters.com': 'Reuters',
+            'cnbc.com': 'CNBC',
+            'fastcompany.com': 'Fast Company',
+            'forbes.com': 'Forbes',
+            'medium.com': 'Medium',
+            'paperswithcode.com': 'Papers with Code',
+            'producthunt.com': 'Product Hunt',
+            'a16z.com': 'Andreessen Horowitz',
+            'notboring.co': 'Not Boring',
+            'jack-clark.net': 'Import AI',
+            'aisnakeoil.substack.com': 'AI Snake Oil',
+            'artificialignorance.net': 'Artificial Ignorance',
+            'allenai.org': 'Allen Institute for AI'
         }
         
         for entry in feed.entries[:MAX_ARTICLES_PER_SOURCE]:
