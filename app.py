@@ -230,10 +230,16 @@ def is_ai_related(title, description=""):
     return any(keyword in text for keyword in ai_keywords)
 
 def clean_title(title):
-    """Optimized title cleaning"""
+    """Clean and format article titles"""
+    # Remove common prefixes and clean up
+    title = re.sub(r'^(AI|Artificial Intelligence):\s*', '', title, flags=re.IGNORECASE)
     title = re.sub(r'\s+', ' ', title).strip()
-    title = re.sub(r'^(BREAKING:|Breaking:|breaking:)\s*', '', title, flags=re.IGNORECASE)
-    return title[:150]  # Truncate long titles to save bandwidth
+    
+    # Filter out COVID-related headlines
+    if 'covid' in title.lower():
+        return None
+    
+    return title
 
 def get_time_ago(published_date):
     """Optimized time calculation"""
@@ -260,16 +266,21 @@ def get_time_ago(published_date):
         return ""
 
 def fetch_feed(url):
-    """Enhanced feed fetching with rate limiting and deduplication"""
+    """Fetch and parse RSS feed with enhanced error handling and caching"""
     try:
-        # Respect rate limiting
         respect_rate_limit(url)
         
-        response = requests.get(url, timeout=8, headers={
-            'User-Agent': 'Mozilla/5.0 (compatible; AIReport/1.0)',
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+            'Accept': 'application/rss+xml, application/xml, text/xml, */*',
+            'Accept-Language': 'en-US,en;q=0.9',
             'Accept-Encoding': 'gzip, deflate',
-            'Connection': 'close'  # Don't keep connections open
-        })
+            'DNT': '1',
+            'Connection': 'keep-alive',
+        }
+        
+        response = requests.get(url, timeout=10, headers=headers)
+        response.raise_for_status()
         
         # Handle Hacker News API (JSON format)
         if 'hn.algolia.com' in url:
@@ -279,51 +290,76 @@ def fetch_feed(url):
                 title = hit.get('title', '')
                 link = hit.get('url', f"https://news.ycombinator.com/item?id={hit.get('objectID', '')}")
                 
-                if title and is_ai_related(title, hit.get('story_text', '')) and not is_duplicate(title, link):
-                    article = {
-                        'title': clean_title(title),
-                        'link': link,
-                        'published': get_time_ago(hit.get('created_at', '')),
-                        'source': 'HN',
-                        'timestamp': hit.get('created_at', None)
-                    }
-                    articles.append(article)
+                if title and is_ai_related(title, hit.get('story_text', '')):
+                    cleaned_title = clean_title(title)
+                    if cleaned_title:  # Skip if COVID filtered
+                        article = {
+                            'title': cleaned_title,
+                            'link': link,
+                            'published': get_time_ago(hit.get('created_at', '')),
+                            'source': 'Hacker News',
+                            'timestamp': hit.get('created_at', None)
+                        }
+                        articles.append(article)
             return articles
         
         # Handle regular RSS feeds
         feed = feedparser.parse(response.content)
-        
         articles = []
+        
+        # Enhanced source mapping
+        source_map = {
+            'techcrunch.com': 'TechCrunch',
+            'theverge.com': 'The Verge',
+            'arstechnica.com': 'Ars Technica',
+            'venturebeat.com': 'VentureBeat',
+            'zdnet.com': 'ZDNet',
+            'wired.com': 'Wired',
+            'reddit.com': 'Reddit',
+            'openai.com': 'OpenAI',
+            'huggingface.co': 'Hugging Face',
+            'ai.meta.com': 'Meta AI',
+            'stability.ai': 'Stability AI',
+            'mistral.ai': 'Mistral AI',
+            'arxiv.org': 'arXiv',
+            'technologyreview.com': 'MIT Tech Review',
+            'bensbites.co': 'Ben\'s Bites',
+            'tldr.tech': 'TLDR AI',
+            'therundown.ai': 'The Rundown',
+            'latent.space': 'Latent Space',
+            'aibusiness.com': 'AI Business',
+            'theresanaiforthat.com': 'There\'s An AI',
+            'news.ycombinator.com': 'Hacker News'
+        }
+        
         for entry in feed.entries[:MAX_ARTICLES_PER_SOURCE]:
             title = entry.title
             link = entry.link
             
-            if is_ai_related(title, getattr(entry, 'summary', '')) and not is_duplicate(title, link):
-                source = urlparse(link).netloc.replace('www.', '')
-                # Shorten source names for mobile
-                source_map = {
-                    'techcrunch.com': 'TC',
-                    'theverge.com': 'VERGE',
-                    'arstechnica.com': 'ARS',
-                    'venturebeat.com': 'VB',
-                    'zdnet.com': 'ZD',
-                    'wired.com': 'WIRED',
-                    'reddit.com': 'REDDIT'
-                }
-                source = source_map.get(source, source[:6].upper())
-                
-                article = {
-                    'title': clean_title(title),
-                    'link': link,
-                    'published': get_time_ago(getattr(entry, 'published_parsed', None)),
-                    'source': source,
-                    'timestamp': getattr(entry, 'published_parsed', None)
-                }
-                articles.append(article)
+            if is_ai_related(title, getattr(entry, 'summary', '')):
+                cleaned_title = clean_title(title)
+                if cleaned_title:  # Skip if COVID filtered
+                    # Get source from URL
+                    from urllib.parse import urlparse
+                    domain = urlparse(link).netloc.replace('www.', '')
+                    source = source_map.get(domain, domain.split('.')[0].title())
+                    
+                    article = {
+                        'title': cleaned_title,
+                        'link': link,
+                        'published': get_time_ago(getattr(entry, 'published_parsed', None)),
+                        'source': source,
+                        'timestamp': getattr(entry, 'published_parsed', None)
+                    }
+                    articles.append(article)
         
         return articles
+        
+    except requests.exceptions.RequestException as e:
+        print(f"Network error fetching {url}: {e}")
+        return []
     except Exception as e:
-        print(f"Error fetching {url}: {e}")
+        print(f"Error parsing feed {url}: {e}")
         return []
 
 def get_all_articles():

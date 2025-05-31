@@ -184,8 +184,9 @@ body {
 .breaking-source {
     font-size: 12px;
     color: var(--status-color);
-    font-weight: 400;
+    font-weight: 500;
     font-style: italic;
+    display: inline;
 }
 
 .external-link {
@@ -259,6 +260,14 @@ body {
 
 .news-link:hover {
     opacity: 0.7;
+}
+
+.news-source {
+    font-size: 12px;
+    color: var(--status-color);
+    font-weight: 500;
+    font-style: italic;
+    display: inline;
 }
 
 .community-section {

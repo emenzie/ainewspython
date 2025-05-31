@@ -20,7 +20,7 @@ DELAY_BETWEEN_REQUESTS = 3  # Longer delay between requests
 MAX_ARTICLES_PER_SOURCE = 8  # More articles per fetch since we fetch less frequently
 
 # Source categories and their fetch frequencies
-FREQUENT_SOURCES = ['breaking', 'tech_giants']  # Every 2 hours
+FREQUENT_SOURCES = ['breaking', 'tech_giants']  # Every 1 hour
 BLOG_SOURCES = ['startups_funding', 'research_development', 'ai_community']  # Every 12 hours
 
 def add_random_delay():
@@ -37,8 +37,8 @@ def should_fetch_category(category, last_fetch_time):
     time_diff = now - last_fetch_time
     
     if category in FREQUENT_SOURCES:
-        # Fetch every 2 hours for news sites
-        return time_diff >= timedelta(hours=2)
+        # Fetch every 1 hour for news sites
+        return time_diff >= timedelta(hours=1)
     elif category in BLOG_SOURCES:
         # Fetch every 12 hours for blogs
         return time_diff >= timedelta(hours=12)
@@ -101,20 +101,47 @@ def fetch_with_stealth(url, category):
                 if title:
                     from app import is_ai_related, clean_title, get_time_ago
                     if is_ai_related(title, hit.get('story_text', '')):
-                        article = {
-                            'title': clean_title(title),
-                            'link': link,
-                            'published': get_time_ago(hit.get('created_at', '')),
-                            'source': 'HN',
-                            'category': category,
-                            'timestamp': hit.get('created_at', None)
-                        }
-                        articles.append(article)
+                        cleaned_title = clean_title(title)
+                        if cleaned_title:  # Skip if COVID filtered or None
+                            article = {
+                                'title': cleaned_title,
+                                'link': link,
+                                'published': get_time_ago(hit.get('created_at', '')),
+                                'source': 'Hacker News',
+                                'category': category,
+                                'timestamp': hit.get('created_at', None)
+                            }
+                            articles.append(article)
             return articles
         
         # Handle regular RSS feeds
         feed = feedparser.parse(response.content)
         articles = []
+        
+        # Enhanced source mapping to match app.py
+        source_map = {
+            'techcrunch.com': 'TechCrunch',
+            'theverge.com': 'The Verge',
+            'arstechnica.com': 'Ars Technica',
+            'venturebeat.com': 'VentureBeat',
+            'zdnet.com': 'ZDNet',
+            'wired.com': 'Wired',
+            'reddit.com': 'Reddit',
+            'openai.com': 'OpenAI',
+            'huggingface.co': 'Hugging Face',
+            'ai.meta.com': 'Meta AI',
+            'stability.ai': 'Stability AI',
+            'mistral.ai': 'Mistral AI',
+            'arxiv.org': 'arXiv',
+            'technologyreview.com': 'MIT Tech Review',
+            'bensbites.co': 'Ben\'s Bites',
+            'tldr.tech': 'TLDR AI',
+            'therundown.ai': 'The Rundown',
+            'latent.space': 'Latent Space',
+            'aibusiness.com': 'AI Business',
+            'theresanaiforthat.com': 'There\'s An AI',
+            'news.ycombinator.com': 'Hacker News'
+        }
         
         for entry in feed.entries[:MAX_ARTICLES_PER_SOURCE]:
             title = entry.title
@@ -122,28 +149,20 @@ def fetch_with_stealth(url, category):
             
             from app import is_ai_related, clean_title, get_time_ago
             if is_ai_related(title, getattr(entry, 'summary', '')):
-                source = urlparse(link).netloc.replace('www.', '')
-                # Shorten source names
-                source_map = {
-                    'techcrunch.com': 'TC',
-                    'theverge.com': 'VERGE',
-                    'arstechnica.com': 'ARS',
-                    'venturebeat.com': 'VB',
-                    'zdnet.com': 'ZD',
-                    'wired.com': 'WIRED',
-                    'reddit.com': 'REDDIT'
-                }
-                source = source_map.get(source, source[:6].upper())
-                
-                article = {
-                    'title': clean_title(title),
-                    'link': link,
-                    'published': get_time_ago(getattr(entry, 'published_parsed', None)),
-                    'source': source,
-                    'category': category,
-                    'timestamp': getattr(entry, 'published_parsed', None)
-                }
-                articles.append(article)
+                cleaned_title = clean_title(title)
+                if cleaned_title:  # Skip if COVID filtered or None
+                    domain = urlparse(link).netloc.replace('www.', '')
+                    source = source_map.get(domain, domain.split('.')[0].title())
+                    
+                    article = {
+                        'title': cleaned_title,
+                        'link': link,
+                        'published': get_time_ago(getattr(entry, 'published_parsed', None)),
+                        'source': source,
+                        'category': category,
+                        'timestamp': getattr(entry, 'published_parsed', None)
+                    }
+                    articles.append(article)
         
         return articles
         
