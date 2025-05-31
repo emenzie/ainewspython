@@ -448,6 +448,44 @@ def get_last_scheduler_run():
     except:
         return None
 
+def get_source_display_name(source):
+    """Get the proper display name for a source"""
+    # Enhanced source mapping for display
+    source_display_map = {
+        'TechCrunch': 'TechCrunch',
+        'The Verge': 'The Verge',
+        'Ars Technica': 'Ars Technica',
+        'VentureBeat': 'VentureBeat',
+        'ZDNet': 'ZDNet',
+        'Wired': 'Wired',
+        'Reddit': 'Reddit',
+        'OpenAI': 'OpenAI',
+        'Hugging Face': 'Hugging Face',
+        'Meta AI': 'Meta AI',
+        'Stability AI': 'Stability AI',
+        'Mistral AI': 'Mistral AI',
+        'arXiv': 'arXiv',
+        'MIT Tech Review': 'MIT Tech Review',
+        'Ben\'s Bites': 'Ben\'s Bites',
+        'TLDR AI': 'TLDR AI',
+        'The Rundown': 'The Rundown',
+        'Latent Space': 'Latent Space',
+        'AI Business': 'AI Business',
+        'There\'s An AI': 'There\'s An AI',
+        'Hacker News': 'Hacker News',
+        # Legacy mappings for old data
+        'TC': 'TechCrunch',
+        'VERGE': 'The Verge',
+        'ARS': 'Ars Technica',
+        'VB': 'VentureBeat',
+        'ZD': 'ZDNet',
+        'WIRED': 'Wired',
+        'REDDIT': 'Reddit',
+        'HN': 'Hacker News'
+    }
+    
+    return source_display_map.get(source, source)
+
 def get_articles_from_database():
     """Get articles from database cache instead of fetching live"""
     try:
@@ -464,11 +502,11 @@ def get_articles_from_database():
             if article.category not in articles_by_category:
                 articles_by_category[article.category] = []
             
-            # Convert database record to article format
+            # Convert database record to article format with proper source display name
             article_dict = {
                 'title': article.title,
                 'link': article.link,
-                'source': article.source,
+                'source': get_source_display_name(article.source),
                 'published': article.published,
                 'timestamp': article.created_at
             }
