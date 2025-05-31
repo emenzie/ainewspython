@@ -481,7 +481,24 @@ def get_source_display_name(source):
         'ZD': 'ZDNet',
         'WIRED': 'Wired',
         'REDDIT': 'Reddit',
-        'HN': 'Hacker News'
+        'HN': 'Hacker News',
+        'AIBUSI': 'AI Business',
+        'ARXIV': 'arXiv',
+        'OPENAI': 'OpenAI',
+        'HUGGIN': 'Hugging Face',
+        'METAAI': 'Meta AI',
+        'STABIL': 'Stability AI',
+        'MISTRAL': 'Mistral AI',
+        'BENBIT': 'Ben\'s Bites',
+        'TLDR': 'TLDR AI',
+        'RUNDOWN': 'The Rundown',
+        'LATENT': 'Latent Space',
+        'THERESANAI': 'There\'s An AI',
+        # Additional common abbreviations
+        'TECHCRUNCH': 'TechCrunch',
+        'THEVERGE': 'The Verge',
+        'ARSTECHNICA': 'Ars Technica',
+        'VENTUREBEAT': 'VentureBeat'
     }
     
     return source_display_map.get(source, source)
