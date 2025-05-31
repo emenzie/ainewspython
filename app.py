@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request, redirect
 import feedparser
 import requests
 from datetime import datetime, timedelta
@@ -17,6 +17,11 @@ from models import db, NewsSource, CachedArticle
 app = Flask(__name__)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.jinja_env.auto_reload = True
+
+@app.before_request
+def redirect_to_https():
+    if not request.is_secure and not request.host.startswith("localhost"):
+        return redirect(request.url.replace("http://", "https://"))
 
 # Database configuration
 if os.environ.get('DATABASE_URL'):
