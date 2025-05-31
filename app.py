@@ -828,6 +828,37 @@ def cleanup_old_articles():
         db.session.rollback()
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
+@app.route('/api/debug-articles')
+def debug_articles():
+    """Debug endpoint to check article published dates"""
+    try:
+        with app.app_context():
+            # Get sample articles to debug
+            articles = CachedArticle.query.filter(
+                CachedArticle.category != 'system'
+            ).limit(10).all()
+            
+            debug_info = []
+            for article in articles:
+                days_ago = parse_time_ago_string(article.published)
+                is_recent = is_article_recent_by_published_string(article.published, max_days=3)
+                
+                debug_info.append({
+                    'title': article.title[:50] + '...',
+                    'published': article.published,
+                    'days_ago': days_ago,
+                    'is_recent': is_recent,
+                    'created_at': article.created_at.isoformat()
+                })
+            
+            return jsonify({
+                'status': 'success',
+                'total_articles': CachedArticle.query.filter(CachedArticle.category != 'system').count(),
+                'sample_articles': debug_info
+            })
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
 # Database management routes
 @app.route('/api/sources')
 def get_sources():
