@@ -656,24 +656,24 @@ def get_articles_from_database():
             if days_ago is None or days_ago > 3:
                 continue
             
-            # Convert database record to article format with proper source display name
-            article_dict = {
+            # Create article data for sorting (with days_ago for internal use)
+            article_data = {
                 'title': article.title,
                 'link': article.link,
                 'source': get_source_display_name(article.source),
                 'published': article.published,
-                'timestamp': article.created_at,  # Keep for fallback
-                'days_ago': days_ago,  # Add for sorting
-                'category': article.category
+                'timestamp': article.created_at,
+                'category': article.category,
+                'days_ago': days_ago  # Keep for sorting
             }
             
             # Add to category-specific list
             if article.category not in articles_by_category:
                 articles_by_category[article.category] = []
-            articles_by_category[article.category].append(article_dict)
+            articles_by_category[article.category].append(article_data)
             
             # Add to all articles list for breaking news
-            all_recent_articles.append(article_dict)
+            all_recent_articles.append(article_data)
         
         # Limit articles per category and ensure all categories exist
         all_categories = ['tech_media', 'research_labs', 'ai_community', 'business_funding', 'newsletters_blogs']
@@ -684,32 +684,48 @@ def get_articles_from_database():
                 # Sort by actual publication time (shortest time ago first = most recent)
                 sorted_articles = sorted(
                     articles_by_category[category],
-                    key=lambda x: x['days_ago'] if x['days_ago'] is not None else 999,
+                    key=lambda x: x.get('days_ago', 999),
                     reverse=False  # False = shortest time ago first (most recent)
                 )[:20]
                 
-                # Remove the days_ago field before returning
+                # Create clean copies without days_ago for output
+                clean_articles = []
                 for article in sorted_articles:
-                    if 'days_ago' in article:
-                        del article['days_ago']
+                    clean_article = {
+                        'title': article['title'],
+                        'link': article['link'],
+                        'source': article['source'],
+                        'published': article['published'],
+                        'timestamp': article['timestamp'],
+                        'category': article['category']
+                    }
+                    clean_articles.append(clean_article)
                 
-                result[category] = sorted_articles
+                result[category] = clean_articles
             else:
                 result[category] = []
         
         # Store all recent articles for breaking news selection (sorted by recency)
-        breaking_news_articles = sorted(
+        breaking_news_sorted = sorted(
             all_recent_articles,
-            key=lambda x: x['days_ago'] if x['days_ago'] is not None else 999,
+            key=lambda x: x.get('days_ago', 999),
             reverse=False  # Most recent first
         )[:5]  # Only top 5 most recent for breaking news
         
-        # Remove the days_ago field from breaking news
-        for article in breaking_news_articles:
-            if 'days_ago' in article:
-                del article['days_ago']
+        # Create clean copies for breaking news
+        breaking_news_clean = []
+        for article in breaking_news_sorted:
+            clean_article = {
+                'title': article['title'],
+                'link': article['link'],
+                'source': article['source'],
+                'published': article['published'],
+                'timestamp': article['timestamp'],
+                'category': article['category']
+            }
+            breaking_news_clean.append(clean_article)
         
-        result['_all_recent'] = breaking_news_articles
+        result['_all_recent'] = breaking_news_clean
         
         return result
         
