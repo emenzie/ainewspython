@@ -167,7 +167,7 @@
                         };
                         
                         const localTime = date.toLocaleString('en-US', options);
-                        lastUpdatedElement.textContent = `The leading AI news aggregator, updated every hour. Last updated: ${localTime}`;
+                        lastUpdatedElement.innerHTML = `The leading AI news aggregator, updated every hour.<br>Last updated: ${localTime}`;
                     } catch (error) {
                         console.error('Error formatting time:', error);
                         lastUpdatedElement.textContent = 'Auto-updated: Recently';

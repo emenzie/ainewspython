@@ -23,15 +23,15 @@
     --border-color: #333;
     --light-border: #222;
     --breaking-bg: #111;
-    --timestamp-color: #000;
+    --timestamp-color: #fff;
     --subtitle-color: #bbb;
     --status-color: #888;
     --footer-color: #aaa;
     --btn-bg: #fff;
     --btn-text: #000;
     --btn-hover: #ddd;
-    --source-color: #000;
-    --time-color: #000;
+    --source-color: #fff;
+    --time-color: #fff;
 }
 
 * {
@@ -72,7 +72,7 @@ body {
 }
 
 .timestamp {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--timestamp-color);
     margin-bottom: 15px;
     font-weight: 300;
