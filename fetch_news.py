@@ -20,7 +20,7 @@ DELAY_BETWEEN_REQUESTS = 3  # Longer delay between requests
 MAX_ARTICLES_PER_SOURCE = 8  # More articles per fetch since we fetch less frequently
 
 # Source categories and their fetch frequencies
-FREQUENT_SOURCES = ['breaking', 'tech_media']  # Every 1 hour
+FREQUENT_SOURCES = ['tech_media']  # Every 1 hour
 BLOG_SOURCES = ['research_labs', 'ai_community', 'business_funding', 'newsletters_blogs']  # Every 12 hours
 
 def add_random_delay():

@@ -42,23 +42,18 @@ MAX_ARTICLES_PER_SOURCE = 5  # Reduced from 10 to save bandwidth
 
 # Default news sources (will be migrated to database)
 DEFAULT_NEWS_SOURCES = {
-    'breaking': [
-        ('TechCrunch AI', 'https://techcrunch.com/tag/artificial-intelligence/feed/'),
-        ('The Verge AI', 'https://www.theverge.com/ai-artificial-intelligence/rss/index.xml'),
-        ('VentureBeat AI', 'https://feeds.feedburner.com/venturebeat/SZYF'),
-        ('Bens Bites', 'https://bensbites.co/rss.xml'),
-        ('TLDR AI', 'https://tldr.tech/ai/rss'),
-        ('The Rundown AI', 'https://www.therundown.ai/rss'),
-    ],
     'tech_media': [
         ('TechCrunch', 'https://techcrunch.com/feed/'),
+        ('TechCrunch AI', 'https://techcrunch.com/tag/artificial-intelligence/feed/'),
         ('The Verge', 'https://www.theverge.com/rss/index.xml'),
+        ('The Verge AI', 'https://www.theverge.com/ai-artificial-intelligence/rss/index.xml'),
         ('Ars Technica', 'https://feeds.arstechnica.com/arstechnica/index'),
         ('Wired', 'https://wired.com/feed/category/ai/latest/rss'),
         ('Bloomberg Technology', 'https://feeds.bloomberg.com/technology/news.rss'),
         ('Reuters Technology', 'https://www.reuters.com/technology/rss'),
         ('CNBC Tech', 'https://www.cnbc.com/id/19854910/device/rss/rss.html'),
         ('Fast Company AI', 'https://www.fastcompany.com/artificial-intelligence/rss'),
+        ('VentureBeat AI', 'https://feeds.feedburner.com/venturebeat/SZYF'),
     ],
     'research_labs': [
         ('OpenAI Blog', 'https://openai.com/blog/rss.xml'),
@@ -90,6 +85,9 @@ DEFAULT_NEWS_SOURCES = {
         ('Not Boring', 'https://www.notboring.co/feed'),
     ],
     'newsletters_blogs': [
+        ('Bens Bites', 'https://bensbites.co/rss.xml'),
+        ('TLDR AI', 'https://tldr.tech/ai/rss'),
+        ('The Rundown AI', 'https://www.therundown.ai/rss'),
         ('Latent Space', 'https://latent.space/rss.xml'),
         ('Import AI', 'https://jack-clark.net/feed/'),
         ('AI Snake Oil', 'https://aisnakeoil.substack.com/feed'),
@@ -516,7 +514,6 @@ def get_source_display_name(source):
         'ZD': 'ZDNet',
         'WIRED': 'Wired',
         'REDDIT': 'Reddit',
-        'HN': 'Hacker News',
         'AIBUSI': 'AI Business',
         'ARXIV': 'arXiv',
         'OPENAI': 'OpenAI',
@@ -542,19 +539,40 @@ def get_source_display_name(source):
     
     return source_display_map.get(source, source)
 
+def is_article_recent(published_date, max_days=3):
+    """Check if article is within the last N days"""
+    try:
+        if isinstance(published_date, str):
+            pub_date = date_parser.parse(published_date)
+        elif hasattr(published_date, '__iter__') and len(published_date) >= 6:
+            pub_date = datetime(*published_date[:6])
+        else:
+            return True  # If we can't parse the date, include it
+        
+        now = datetime.now(pub_date.tzinfo) if pub_date.tzinfo else datetime.now()
+        diff = now - pub_date
+        
+        return diff.days <= max_days
+    except:
+        return True  # If parsing fails, include the article
+
 def get_articles_from_database():
     """Get articles from database cache instead of fetching live"""
     try:
         # Get articles from database, excluding system records
         articles_query = CachedArticle.query.filter(
             CachedArticle.category != 'system'
-        ).order_by(CachedArticle.created_at.desc()).limit(200)
+        ).order_by(CachedArticle.created_at.desc()).limit(500)  # Increased limit to ensure we have enough recent articles
         
         cached_articles = articles_query.all()
         
         # Group articles by category
         articles_by_category = {}
         for article in cached_articles:
+            # Skip articles older than 3 days
+            if not is_article_recent(article.created_at, max_days=3):
+                continue
+                
             if article.category not in articles_by_category:
                 articles_by_category[article.category] = []
             
@@ -569,17 +587,17 @@ def get_articles_from_database():
             articles_by_category[article.category].append(article_dict)
         
         # Limit articles per category and ensure all categories exist
-        all_categories = ['breaking', 'tech_media', 'research_labs', 'ai_community', 'business_funding', 'newsletters_blogs']
+        all_categories = ['tech_media', 'research_labs', 'ai_community', 'business_funding', 'newsletters_blogs']
         result = {}
         
         for category in all_categories:
             if category in articles_by_category:
-                # Sort by creation time and limit to 8 articles per category
+                # Sort by creation time and limit to 20 articles per category
                 sorted_articles = sorted(
                     articles_by_category[category],
                     key=lambda x: x['timestamp'],
                     reverse=True
-                )[:8]
+                )[:20]  # Increased from 8 to 20
                 result[category] = sorted_articles
             else:
                 result[category] = []
@@ -590,7 +608,6 @@ def get_articles_from_database():
         print(f"Error getting articles from database: {e}")
         # Fallback to empty structure
         return {
-            'breaking': [],
             'tech_media': [],
             'research_labs': [],
             'ai_community': [],
@@ -617,17 +634,17 @@ def index():
     else:
         current_time = None
     
-    # Optimized breaking news selection from cached articles
+    # Create breaking news from the 5 most recent articles across all categories
     breaking_news = []
     for category_articles in articles.values():
-        breaking_news.extend(category_articles[:2])
+        breaking_news.extend(category_articles)
     
-    # Sort by timestamp if available
+    # Sort by timestamp and take the 5 most recent
     breaking_news = sorted(
         breaking_news, 
         key=lambda x: x.get('timestamp', datetime.min), 
         reverse=True
-    )[:3]
+    )[:5]
     
     return render_template('index.html', 
                          articles=articles, 
@@ -637,7 +654,7 @@ def index():
 @app.route('/test')
 def test():
     return render_template('index.html', 
-                         articles={'tech_media': [], 'ai_community': [], 'business_funding': [], 'research_labs': []}, 
+                         articles={'tech_media': [], 'research_labs': [], 'ai_community': [], 'business_funding': [], 'newsletters_blogs': []}, 
                          breaking_news=[],
                          current_time="TEST TIME")
 
