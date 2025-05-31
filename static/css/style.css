@@ -221,11 +221,8 @@ body {
 }
 
 .content-grid .column:first-child {
-    border-right: none;
-    padding-right: 0;
-    border-bottom: 2px solid var(--text-color);
-    padding-bottom: 15px;
-    margin-bottom: 10px;
+    border-right: 2px solid #FFD700;
+    padding-right: 20px;
 }
 
 /* Research & Business section spanning full width */
@@ -433,7 +430,7 @@ body {
     }
     
     .content-grid .column:first-child {
-        border-right: 2px solid var(--text-color);
+        border-right: 2px solid #FFD700;
         padding-right: 15px;
     }
     
@@ -475,7 +472,7 @@ body {
     .content-grid .column:first-child {
         border-right: none;
         padding-right: 0;
-        border-bottom: 2px solid var(--text-color);
+        border-bottom: 2px solid #FFD700;
         padding-bottom: 15px;
         margin-bottom: 10px;
     }
