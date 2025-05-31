@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>AI REPORT</title>
+    <title>AI NEWS RELAY</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="preconnect" href="{{ url_for('static', filename='') }}">
     <meta name="description" content="AI News Aggregator - Breaking AI News and Updates">
@@ -13,7 +13,7 @@
 <body>
     <div class="container">
         <header class="header">
-            <h1 class="main-title">AI REPORT</h1>
+            <h1 class="main-title">AI NEWS RELAY</h1>
             <div class="timestamp" id="timestamp">
                 {% if current_time %}
                     <span id="lastUpdated" data-utc="{{ current_time }}">Loading...</span>

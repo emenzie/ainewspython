@@ -1,4 +1,4 @@
-# AI Report - Drudge Report Style AI News Aggregator
+# AI News Relay - AI News Aggregator
 
 A Flask-based web application that aggregates AI news from multiple sources in the classic Drudge Report style layout.
 
