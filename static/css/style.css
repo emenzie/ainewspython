@@ -503,6 +503,11 @@ body {
         gap: 15px;
     }
     
+    /* Hide the second Research & Business header on mobile */
+    .research-business-header-2 {
+        display: none;
+    }
+    
     .sources-category {
         font-size: 11px;
     }
@@ -538,6 +543,11 @@ body {
     .refresh-btn {
         padding: 10px 20px;
         font-size: 12px;
+    }
+    
+    /* Hide the second Research & Business header on small mobile */
+    .research-business-header-2 {
+        display: none;
     }
     
     .sources-category {
