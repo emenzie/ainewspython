@@ -220,6 +220,33 @@ body {
     margin-bottom: 30px;
 }
 
+/* Research & Business section spanning full width */
+.research-business-section {
+    grid-template-columns: 1fr;
+    margin-bottom: 30px;
+}
+
+.research-business-container {
+    width: 100%;
+}
+
+.research-business-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--text-color);
+    color: var(--text-color);
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+.research-business-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px;
+}
+
 .column {
     padding: 0;
 }
@@ -397,6 +424,11 @@ body {
         gap: 30px;
     }
     
+    .research-business-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+    }
+    
     .sources-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: 20px;
@@ -423,6 +455,11 @@ body {
     }
     
     .content-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+    
+    .research-business-grid {
         grid-template-columns: 1fr;
         gap: 25px;
     }

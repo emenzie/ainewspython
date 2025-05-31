@@ -715,7 +715,13 @@ def get_articles_from_database():
                     articles_by_category[category],
                     key=lambda x: x.get('days_ago', 999),
                     reverse=False  # False = shortest time ago first (most recent)
-                )[:20]
+                )
+                
+                # Different limits for different categories
+                if category == 'research_business':
+                    sorted_articles = sorted_articles[:40]  # 40 articles for research_business
+                else:
+                    sorted_articles = sorted_articles[:20]  # 20 articles for other categories
                 
                 # Create clean copies without internal fields for output
                 clean_articles = []

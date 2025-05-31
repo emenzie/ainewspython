@@ -69,18 +69,22 @@
                 </div>
                 {% endfor %}
             </div>
+        </div>
 
-            <div class="column">
-                <h3 class="column-title">RESEARCH & BUSINESS</h3>
-                {% for article in articles.research_business[:20] %}
-                <div class="news-item">
-                    <div class="news-content">
-                        <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
-                        <div class="news-source">{{ article.source }}</div>
+        <div class="content-grid research-business-section">
+            <div class="research-business-container">
+                <h3 class="column-title research-business-title">RESEARCH & BUSINESS</h3>
+                <div class="research-business-grid">
+                    {% for article in articles.research_business[:40] %}
+                    <div class="news-item">
+                        <div class="news-content">
+                            <a href="{{ article.link }}" target="_blank" rel="noopener" class="news-link">{{ article.title }}</a>
+                            <div class="news-source">{{ article.source }}</div>
+                        </div>
+                        <div class="time-ago">{{ article.published }}</div>
                     </div>
-                    <div class="time-ago">{{ article.published }}</div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
             </div>
         </div>
 
