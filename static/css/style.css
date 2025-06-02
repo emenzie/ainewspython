@@ -244,7 +244,7 @@ body {
 .research-business-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 40px;
+    gap: 20px;
 }
 
 .column {
@@ -272,13 +272,6 @@ body {
 
 .news-item:last-child {
     border-bottom: none;
-}
-
-/* Add separator every 10 items */
-.news-item:nth-child(10n) {
-    border-bottom: 2px solid var(--border-color);
-    margin-bottom: 12px;
-    padding-bottom: 12px;
 }
 
 .news-content {

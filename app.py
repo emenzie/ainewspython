@@ -265,6 +265,40 @@ def is_ai_related(title, description=""):
     text = f"{title} {description}".lower()
     return any(keyword in text for keyword in ai_keywords)
 
+def is_english(text):
+    """Simple English language detection"""
+    if not text:
+        return False
+    
+    # Common English words and patterns
+    english_indicators = [
+        'the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'can', 'had', 'her', 'was', 'one', 'our', 'out', 'day', 'get', 'has', 'him', 'his', 'how', 'man', 'new', 'now', 'old', 'see', 'two', 'way', 'who', 'boy', 'did', 'its', 'let', 'put', 'say', 'she', 'too', 'use'
+    ]
+    
+    # Non-English character patterns (basic check)
+    non_english_chars = ['中', '日', '한', 'ñ', 'ü', 'ö', 'ä', 'é', 'è', 'à', 'ç', 'ß', 'ø', 'å', 'æ', 'ł', 'ń', 'ś', 'ź', 'ż', 'ą', 'ę', 'ć', 'ó']
+    
+    text_lower = text.lower()
+    
+    # Check for non-English characters
+    if any(char in text for char in non_english_chars):
+        return False
+    
+    # Check for English indicators
+    words = text_lower.split()
+    english_word_count = sum(1 for word in words if word in english_indicators)
+    
+    # If more than 10% of words are common English words, consider it English
+    if len(words) > 0 and (english_word_count / len(words)) > 0.1:
+        return True
+    
+    # Additional check: if it contains common English patterns
+    english_patterns = ['ai', 'artificial intelligence', 'machine learning', 'deep learning', 'neural', 'algorithm', 'data', 'technology', 'research', 'study', 'analysis', 'model', 'system']
+    if any(pattern in text_lower for pattern in english_patterns):
+        return True
+    
+    return False
+
 def clean_title(title):
     """Clean and format article titles"""
     # Remove common prefixes and clean up
@@ -273,6 +307,10 @@ def clean_title(title):
     
     # Filter out COVID-related headlines
     if 'covid' in title.lower():
+        return None
+    
+    # Filter out non-English titles
+    if not is_english(title):
         return None
     
     return title
@@ -653,7 +691,7 @@ def is_article_recent(published_date, max_days=3):
         return False
 
 def get_articles_from_database():
-    """Get articles from database cache with category-specific filtering"""
+    """Get articles from database cache with category-specific filtering and source variety"""
     try:
         # Get articles from database, excluding system records
         articles_query = CachedArticle.query.filter(
@@ -730,11 +768,35 @@ def get_articles_from_database():
         
         for category in all_categories:
             if category in articles_by_category:
-                # Sort by actual publication time (shortest time ago first = most recent)
+                # Group by source to ensure variety
+                articles_by_source = {}
+                for article in articles_by_category[category]:
+                    source = article['source']
+                    if source not in articles_by_source:
+                        articles_by_source[source] = []
+                    articles_by_source[source].append(article)
+                
+                # Sort articles within each source by recency
+                for source in articles_by_source:
+                    articles_by_source[source] = sorted(
+                        articles_by_source[source],
+                        key=lambda x: x.get('days_ago', 999),
+                        reverse=False  # Most recent first
+                    )
+                
+                # Distribute articles from different sources
+                distributed_articles = []
+                max_per_source = 3 if category == 'research_business' else 2  # Limit per source
+                
+                # Take up to max_per_source articles from each source
+                for source, source_articles in articles_by_source.items():
+                    distributed_articles.extend(source_articles[:max_per_source])
+                
+                # Sort the distributed articles by recency
                 sorted_articles = sorted(
-                    articles_by_category[category],
+                    distributed_articles,
                     key=lambda x: x.get('days_ago', 999),
-                    reverse=False  # False = shortest time ago first (most recent)
+                    reverse=False  # Most recent first
                 )
                 
                 # Different limits for different categories
