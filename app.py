@@ -57,6 +57,10 @@ DEFAULT_NEWS_SOURCES = {
         ('Reuters Technology', 'https://www.reuters.com/technology/rss'),
         ('Fast Company AI', 'https://www.fastcompany.com/artificial-intelligence/rss'),
         ('VentureBeat AI', 'https://feeds.feedburner.com/venturebeat/SZYF'),
+        ('Axios Technology', 'https://www.axios.com/technology/rss'),
+        ('The Register', 'https://www.theregister.com/headlines.atom'),
+        ('SiliconANGLE', 'https://siliconangle.com/feed/'),
+        ('The Decoder', 'https://the-decoder.com/feed/'),
     ],
     'research_labs': [
         ('OpenAI Blog', 'https://openai.com/blog/rss.xml'),
@@ -362,7 +366,11 @@ def fetch_feed(url):
             'latent.space': 'Latent Space',
             'aibusiness.com': 'AI Business',
             'theresanaiforthat.com': 'There\'s An AI',
-            'news.ycombinator.com': 'Hacker News'
+            'news.ycombinator.com': 'Hacker News',
+            'axios.com': 'Axios',
+            'theregister.com': 'The Register',
+            'siliconangle.com': 'SiliconANGLE',
+            'the-decoder.com': 'The Decoder'
         }
         
         for entry in feed.entries[:MAX_ARTICLES_PER_SOURCE]:
@@ -554,7 +562,12 @@ def get_source_display_name(source):
         'VENTUREBEAT': 'VentureBeat',
         'REUTERS': 'Reuters',
         'FORBES': 'Forbes',
-        'MEDIUM': 'Medium'
+        'MEDIUM': 'Medium',
+        # New Tech & Media sources
+        'Axios': 'Axios',
+        'The Register': 'The Register',
+        'SiliconANGLE': 'SiliconANGLE',
+        'The Decoder': 'The Decoder'
     }
     
     return source_display_map.get(source, source)

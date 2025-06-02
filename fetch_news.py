@@ -156,7 +156,11 @@ def fetch_with_stealth(url, category):
             'jack-clark.net': 'Import AI',
             'aisnakeoil.substack.com': 'AI Snake Oil',
             'artificialignorance.net': 'Artificial Ignorance',
-            'allenai.org': 'Allen Institute for AI'
+            'allenai.org': 'Allen Institute for AI',
+            'axios.com': 'Axios',
+            'theregister.com': 'The Register',
+            'siliconangle.com': 'SiliconANGLE',
+            'the-decoder.com': 'The Decoder'
         }
         
         for entry in feed.entries[:MAX_ARTICLES_PER_SOURCE]:
