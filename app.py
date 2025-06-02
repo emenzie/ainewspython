@@ -700,42 +700,29 @@ def get_articles_from_database():
         
         cached_articles = articles_query.all()
         
-        # Group articles by category with different filtering rules
+        # Group articles by category with 7-day filtering for all categories
         articles_by_category = {}
-        all_recent_articles = []  # For breaking news selection (3-day limit)
+        all_recent_articles = []  # For breaking news selection (7-day limit)
         
-        # Categories that get combined into 'research_business' with 7-day filtering
+        # Categories that get combined into 'research_business' 
         extended_categories = ['research_labs', 'business_funding', 'newsletters_blogs']
-        # Categories that keep 3-day filtering
+        # Categories that keep separate
         strict_categories = ['tech_media', 'ai_community']
         
         for article in cached_articles:
-            # Determine filtering based on category
+            # Use 7-day filtering for all categories now
+            if not is_article_recent_by_published_string(article.published, max_days=7):
+                continue
+            
+            # Parse days ago for sorting
+            days_ago = parse_time_ago_string(article.published)
+            if days_ago is None or days_ago > 7:
+                continue
+            
+            # Determine display category
             if article.category in extended_categories:
-                # Use 7-day filtering for research/business categories
-                max_days = 7
-                if not is_article_recent_by_published_string(article.published, max_days=7):
-                    continue
-                
-                # Parse days ago for sorting
-                days_ago = parse_time_ago_string(article.published)
-                if days_ago is None or days_ago > 7:
-                    continue
-                
-                # Map to combined category
                 display_category = 'research_business'
             elif article.category in strict_categories:
-                # Use 3-day filtering for tech/community categories
-                max_days = 3
-                if not is_article_recent_by_published_string(article.published, max_days=3):
-                    continue
-                
-                # Parse days ago for sorting
-                days_ago = parse_time_ago_string(article.published)
-                if days_ago is None or days_ago > 3:
-                    continue
-                
-                # Keep original category
                 display_category = article.category
             else:
                 # Skip unknown categories
@@ -758,9 +745,8 @@ def get_articles_from_database():
                 articles_by_category[display_category] = []
             articles_by_category[display_category].append(article_data)
             
-            # Add to breaking news only if within 3 days (strict categories only)
-            if article.category in strict_categories:
-                all_recent_articles.append(article_data)
+            # Add to breaking news (all categories now use 7-day limit)
+            all_recent_articles.append(article_data)
         
         # Define the new category structure
         all_categories = ['tech_media', 'ai_community', 'research_business']
@@ -784,9 +770,14 @@ def get_articles_from_database():
                         reverse=False  # Most recent first
                     )
                 
-                # Distribute articles from different sources
+                # Distribute articles from different sources with category-specific limits
                 distributed_articles = []
-                max_per_source = 3 if category == 'research_business' else 2  # Limit per source
+                if category == 'tech_media':
+                    max_per_source = 3  # 3 articles per source for Tech & Media
+                elif category == 'ai_community':
+                    max_per_source = 5  # 5 articles per source for AI Community
+                else:  # research_business
+                    max_per_source = 3  # Keep 3 for research_business
                 
                 # Take up to max_per_source articles from each source
                 for source, source_articles in articles_by_source.items():
@@ -929,7 +920,7 @@ def force_fetch():
 
 @app.route('/api/cleanup-old-articles')
 def cleanup_old_articles():
-    """Remove old articles based on category-specific rules"""
+    """Remove old articles based on 7-day filtering for all categories"""
     try:
         with app.app_context():
             # Get all articles to check their published dates
@@ -939,25 +930,10 @@ def cleanup_old_articles():
             
             articles_to_delete = []
             
-            # Categories that get 7-day filtering
-            extended_categories = ['research_labs', 'business_funding', 'newsletters_blogs']
-            # Categories that get 3-day filtering
-            strict_categories = ['tech_media', 'ai_community']
-            
             for article in all_articles:
-                # Apply different filtering rules based on category
-                if article.category in extended_categories:
-                    # 7-day filtering for research/business categories
-                    if not is_article_recent_by_published_string(article.published, max_days=7):
-                        articles_to_delete.append(article.id)
-                elif article.category in strict_categories:
-                    # 3-day filtering for tech/community categories
-                    if not is_article_recent_by_published_string(article.published, max_days=3):
-                        articles_to_delete.append(article.id)
-                else:
-                    # Unknown categories - use 3-day filtering as default
-                    if not is_article_recent_by_published_string(article.published, max_days=3):
-                        articles_to_delete.append(article.id)
+                # Apply 7-day filtering for all categories
+                if not is_article_recent_by_published_string(article.published, max_days=7):
+                    articles_to_delete.append(article.id)
             
             # Delete old articles
             if articles_to_delete:
@@ -967,7 +943,7 @@ def cleanup_old_articles():
             
             return jsonify({
                 'status': 'success', 
-                'message': f'Removed {len(articles_to_delete)} old articles (3-day limit for tech/community, 7-day limit for research/business)',
+                'message': f'Removed {len(articles_to_delete)} old articles (7-day limit for all categories)',
                 'removed_count': len(articles_to_delete)
             })
     except Exception as e:
@@ -987,7 +963,7 @@ def debug_articles():
             debug_info = []
             for article in articles:
                 days_ago = parse_time_ago_string(article.published)
-                is_recent = is_article_recent_by_published_string(article.published, max_days=3)
+                is_recent = is_article_recent_by_published_string(article.published, max_days=7)
                 
                 debug_info.append({
                     'title': article.title[:50] + '...',
