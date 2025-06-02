@@ -81,6 +81,10 @@ DEFAULT_NEWS_SOURCES = {
         ('Papers with Code', 'https://paperswithcode.com/latest/rss'),
         ('ArXiv AI', 'https://export.arxiv.org/rss/cs.AI'),
         ('Product Hunt AI', 'https://www.producthunt.com/topics/artificial-intelligence/rss'),
+        ('Distill', 'https://distill.pub/rss.xml'),
+        ('Towards Data Science', 'https://towardsdatascience.com/feed'),
+        ('LessWrong', 'https://www.lesswrong.com/feed.xml'),
+        ('Weights & Biases', 'https://wandb.ai/blog/rss.xml'),
     ],
     'business_funding': [
         ('TechCrunch Startups', 'https://techcrunch.com/category/startups/feed/'),
@@ -370,7 +374,11 @@ def fetch_feed(url):
             'axios.com': 'Axios',
             'theregister.com': 'The Register',
             'siliconangle.com': 'SiliconANGLE',
-            'the-decoder.com': 'The Decoder'
+            'the-decoder.com': 'The Decoder',
+            'distill.pub': 'Distill',
+            'towardsdatascience.com': 'Towards Data Science',
+            'lesswrong.com': 'LessWrong',
+            'wandb.ai': 'Weights & Biases'
         }
         
         for entry in feed.entries[:MAX_ARTICLES_PER_SOURCE]:
@@ -567,7 +575,11 @@ def get_source_display_name(source):
         'Axios': 'Axios',
         'The Register': 'The Register',
         'SiliconANGLE': 'SiliconANGLE',
-        'The Decoder': 'The Decoder'
+        'The Decoder': 'The Decoder',
+        'Distill': 'Distill',
+        'Towards Data Science': 'Towards Data Science',
+        'LessWrong': 'LessWrong',
+        'Weights & Biases': 'Weights & Biases'
     }
     
     return source_display_map.get(source, source)
@@ -727,9 +739,9 @@ def get_articles_from_database():
                 
                 # Different limits for different categories
                 if category == 'research_business':
-                    sorted_articles = sorted_articles[:40]  # 40 articles for research_business
+                    sorted_articles = sorted_articles[:50]  # 50 articles for research_business
                 else:
-                    sorted_articles = sorted_articles[:20]  # 20 articles for other categories
+                    sorted_articles = sorted_articles[:30]  # 30 articles for other categories
                 
                 # Create clean copies without internal fields for output
                 clean_articles = []

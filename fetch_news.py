@@ -160,7 +160,11 @@ def fetch_with_stealth(url, category):
             'axios.com': 'Axios',
             'theregister.com': 'The Register',
             'siliconangle.com': 'SiliconANGLE',
-            'the-decoder.com': 'The Decoder'
+            'the-decoder.com': 'The Decoder',
+            'distill.pub': 'Distill',
+            'towardsdatascience.com': 'Towards Data Science',
+            'lesswrong.com': 'LessWrong',
+            'wandb.ai': 'Weights & Biases'
         }
         
         for entry in feed.entries[:MAX_ARTICLES_PER_SOURCE]:

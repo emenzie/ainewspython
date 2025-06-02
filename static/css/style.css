@@ -149,8 +149,8 @@ body {
 }
 
 .breaking-item {
-    margin-bottom: 15px;
-    padding-bottom: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--light-border);
     display: flex;
     align-items: flex-start;
@@ -262,8 +262,8 @@ body {
 }
 
 .news-item {
-    margin-bottom: 15px;
-    padding-bottom: 12px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--light-border);
     display: flex;
     align-items: center;
@@ -272,6 +272,13 @@ body {
 
 .news-item:last-child {
     border-bottom: none;
+}
+
+/* Add separator every 10 items */
+.news-item:nth-child(10n) {
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 12px;
+    padding-bottom: 12px;
 }
 
 .news-content {
@@ -313,8 +320,8 @@ body {
 }
 
 .community-item {
-    margin-bottom: 15px;
-    padding-bottom: 12px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--light-border);
     display: flex;
     align-items: center;
