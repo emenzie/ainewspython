@@ -818,11 +818,21 @@ def get_articles_from_database():
             all_recent_articles,
             key=lambda x: x.get('days_ago', 999),
             reverse=False  # Most recent first
-        )[:5]  # Only top 5 most recent for breaking news
+        )
+        
+        # Limit breaking news to 1 article per source for diversity
+        breaking_news_by_source = {}
+        for article in breaking_news_sorted:
+            source = article['source']
+            if source not in breaking_news_by_source:
+                breaking_news_by_source[source] = article
+        
+        # Take up to 5 articles from different sources
+        breaking_news_final = list(breaking_news_by_source.values())[:5]
         
         # Create clean copies for breaking news
         breaking_news_clean = []
-        for article in breaking_news_sorted:
+        for article in breaking_news_final:
             clean_article = {
                 'title': article['title'],
                 'link': article['link'],
