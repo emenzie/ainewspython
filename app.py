@@ -113,6 +113,18 @@ cache_timestamp = None
 domain_last_request = {}
 seen_articles = set()  # For deduplication
 
+# Blocked domains - never fetch from these sources
+BLOCKED_DOMAINS = {
+    'cnbc.com',
+    'www.cnbc.com'
+}
+
+def is_domain_blocked(url):
+    """Check if a domain is in the blocklist"""
+    from urllib.parse import urlparse
+    domain = urlparse(url).netloc.lower()
+    return domain in BLOCKED_DOMAINS
+
 def init_database():
     """Initialize database with default news sources"""
     with app.app_context():
@@ -313,6 +325,10 @@ def clean_title(title):
     if not is_english(title):
         return None
     
+    # Block CNBC content completely
+    if 'cnbc' in title.lower():
+        return None
+    
     return title
 
 def get_time_ago(published_date):
@@ -342,6 +358,11 @@ def get_time_ago(published_date):
 def fetch_feed(url):
     """Fetch and parse RSS feed with enhanced error handling and caching"""
     try:
+        # Check if domain is blocked
+        if is_domain_blocked(url):
+            print(f"🚫 Skipping blocked domain: {url}")
+            return []
+        
         respect_rate_limit(url)
         
         headers = {
@@ -435,6 +456,11 @@ def fetch_feed(url):
                     from urllib.parse import urlparse
                     domain = urlparse(link).netloc.replace('www.', '')
                     source = source_map.get(domain, domain.split('.')[0].title())
+                    
+                    # Block CNBC content completely
+                    if is_cnbc_content(cleaned_title, link, source):
+                        print(f"🚫 Blocked CNBC content: {cleaned_title[:50]}...")
+                        continue
                     
                     article = {
                         'title': cleaned_title,
@@ -1064,6 +1090,24 @@ def delete_source(source_id):
     except Exception as e:
         db.session.rollback()
         return jsonify({'status': 'error', 'message': str(e)}), 500
+
+def is_cnbc_content(title, link, source):
+    """Check if content is from CNBC and should be blocked"""
+    cnbc_indicators = ['cnbc', 'CNBC']
+    
+    # Check title
+    if any(indicator in title for indicator in cnbc_indicators):
+        return True
+    
+    # Check link
+    if any(indicator in link.lower() for indicator in ['cnbc.com', 'www.cnbc.com']):
+        return True
+    
+    # Check source
+    if any(indicator in source.lower() for indicator in cnbc_indicators):
+        return True
+    
+    return False
 
 if __name__ == '__main__':
     # Initialize database and load cache on startup
