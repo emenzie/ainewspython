@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>AI NEWS RELAY</title>
+    <title>AI NEWS RELAY: Updated Hourly</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="preconnect" href="{{ url_for('static', filename='') }}">
-    <meta name="description" content="AI News Aggregator - Breaking AI News and Updates">
+    <meta name="description" content="AI News Aggregator - Breaking AI News and Hourly Updates">
     <meta name="theme-color" content="#ffffff">
     <script defer data-domain="ai-news-eric-2024-18b10165974c.herokuapp.com,ainewsrelay.com" src="https://plausible.io/js/script.outbound-links.js"></script>
 </head>
@@ -22,7 +22,19 @@
                     Initializing automated updates...
                 {% endif %}
             </div>
-            <button class="theme-toggle" id="themeToggle">Dark Mode</button>
+            <div class="header-controls">
+                <div class="share-container">
+                    <button class="share-toggle" id="shareToggle">Share</button>
+                    <div class="share-panel" id="sharePanel">
+                        <button class="share-btn" data-platform="twitter">𝕏</button>
+                        <button class="share-btn" data-platform="linkedin">in</button>
+                        <button class="share-btn" data-platform="reddit">r/</button>
+                        <button class="share-btn" data-platform="email">@</button>
+                        <button class="share-btn" data-platform="copy">📋</button>
+                    </div>
+                </div>
+                <button class="theme-toggle" id="themeToggle">Dark Mode</button>
+            </div>
         </header>
 
         <hr class="divider">
@@ -155,7 +167,7 @@
         </div>
 
         <footer class="footer">
-            <div class="footer-text">Fifty Six Labs</div>
+            <div class="footer-text">Created by Eric</div>
         </footer>
     </div>
 
@@ -182,7 +194,7 @@
                         };
                         
                         const localTime = date.toLocaleString('en-US', options);
-                        lastUpdatedElement.innerHTML = `The leading AI news aggregator, updated every hour.<br>Last updated: ${localTime}`;
+                        lastUpdatedElement.innerHTML = `<b>The leading AI news aggregator, updated every hour.</b><br>Last updated: ${localTime}`;
                     } catch (error) {
                         console.error('Error formatting time:', error);
                         lastUpdatedElement.textContent = 'Auto-updated: Recently';
@@ -235,6 +247,126 @@
 
         // Initialize local time formatting when page loads
         document.addEventListener('DOMContentLoaded', formatLocalTime);
+
+        // Sharing functionality
+        const shareToggle = document.getElementById('shareToggle');
+        const sharePanel = document.getElementById('sharePanel');
+        const shareButtons = document.querySelectorAll('.share-btn');
+
+        // Toggle share panel visibility
+        shareToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sharePanel.classList.toggle('show');
+        });
+
+        // Close share panel when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!shareToggle.contains(e.target) && !sharePanel.contains(e.target)) {
+                sharePanel.classList.remove('show');
+            }
+        });
+
+        // Share functionality
+        shareButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const platform = button.getAttribute('data-platform');
+                handleShare(platform);
+                sharePanel.classList.remove('show');
+            });
+        });
+
+        function handleShare(platform) {
+            const url = window.location.href;
+            const title = 'AI News Relay - Latest AI News Updated Hourly';
+            const text = 'Check out the latest AI news on AI News Relay - updated every hour with breaking news from top sources!';
+
+            // Try native Web Share API first (mobile)
+            if (navigator.share && platform !== 'copy') {
+                navigator.share({
+                    title: title,
+                    text: text,
+                    url: url
+                }).catch(err => {
+                    // Fallback to platform-specific sharing
+                    shareToplatform(platform, url, title, text);
+                });
+                return;
+            }
+
+            // Platform-specific sharing
+            shareToplatform(platform, url, title, text);
+        }
+
+        function shareToplatform(platform, url, title, text) {
+            let shareUrl = '';
+            
+            switch(platform) {
+                case 'twitter':
+                    shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+                    break;
+                case 'linkedin':
+                    shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+                    break;
+                case 'reddit':
+                    shareUrl = `https://reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`;
+                    break;
+                case 'email':
+                    shareUrl = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text + '\n\n' + url)}`;
+                    break;
+                case 'copy':
+                    copyToClipboard(url);
+                    return;
+            }
+            
+            if (shareUrl) {
+                window.open(shareUrl, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        function copyToClipboard(text) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showCopyFeedback();
+                }).catch(err => {
+                    fallbackCopyToClipboard(text);
+                });
+            } else {
+                fallbackCopyToClipboard(text);
+            }
+        }
+
+        function fallbackCopyToClipboard(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showCopyFeedback();
+            } catch (err) {
+                console.error('Failed to copy: ', err);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function showCopyFeedback() {
+            const copyBtn = document.querySelector('[data-platform="copy"]');
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = '✓';
+            copyBtn.style.color = '#4CAF50';
+            
+            setTimeout(() => {
+                copyBtn.textContent = originalText;
+                copyBtn.style.color = '';
+            }, 2000);
+        }
     </script>
 </body>
 </html> 
