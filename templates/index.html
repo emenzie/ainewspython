@@ -14,6 +14,16 @@
 <body>
     <div class="container">
         <header class="header">
+            <div class="share-container">
+                <button class="share-toggle" id="shareToggle">Share</button>
+                <div class="share-panel" id="sharePanel">
+                    <button class="share-btn" data-platform="twitter">𝕏</button>
+                    <button class="share-btn" data-platform="linkedin">in</button>
+                    <button class="share-btn" data-platform="reddit">r/</button>
+                    <button class="share-btn" data-platform="email">@</button>
+                    <button class="share-btn" data-platform="copy">📋</button>
+                </div>
+            </div>
             <h1 class="main-title">AI NEWS RELAY</h1>
             <div class="timestamp" id="timestamp">
                 {% if current_time %}
@@ -23,16 +33,6 @@
                 {% endif %}
             </div>
             <div class="header-controls">
-                <div class="share-container">
-                    <button class="share-toggle" id="shareToggle">Share</button>
-                    <div class="share-panel" id="sharePanel">
-                        <button class="share-btn" data-platform="twitter">𝕏</button>
-                        <button class="share-btn" data-platform="linkedin">in</button>
-                        <button class="share-btn" data-platform="reddit">r/</button>
-                        <button class="share-btn" data-platform="email">@</button>
-                        <button class="share-btn" data-platform="copy">📋</button>
-                    </div>
-                </div>
                 <button class="theme-toggle" id="themeToggle">Dark Mode</button>
             </div>
         </header>
@@ -152,10 +152,10 @@
                 <div class="sources-column research-business-col research-business-col-2">
                     <h4 class="sources-category research-business-header-2">RESEARCH & BUSINESS</h4>
                     <a href="https://forbes.com/ai" target="_blank" rel="noopener" class="source-link">Forbes AI</a>
+                    <a href="https://bloomberg.com/ai" target="_blank" rel="noopener" class="source-link">Bloomberg AI</a>
                     <a href="https://a16z.com" target="_blank" rel="noopener" class="source-link">Andreessen Horowitz</a>
                     <a href="https://notboring.co" target="_blank" rel="noopener" class="source-link">Not Boring</a>
                     <a href="https://bensbites.co" target="_blank" rel="noopener" class="source-link">Ben's Bites</a>
-                    <a href="https://tldr.tech/ai" target="_blank" rel="noopener" class="source-link">TLDR AI</a>
                     <a href="https://therundown.ai" target="_blank" rel="noopener" class="source-link">The Rundown AI</a>
                     <a href="https://latent.space" target="_blank" rel="noopener" class="source-link">Latent Space</a>
                     <a href="https://jack-clark.net" target="_blank" rel="noopener" class="source-link">Import AI</a>

@@ -92,12 +92,12 @@ DEFAULT_NEWS_SOURCES = {
         ('AI Business', 'https://aibusiness.com/rss.xml'),
         ('MIT Tech Review AI', 'https://www.technologyreview.com/topic/artificial-intelligence/feed/'),
         ('Forbes AI', 'https://www.forbes.com/ai/rss/'),
+        ('Bloomberg AI', 'https://www.bloomberg.com/ai/rss'),
         ('A16Z AI', 'https://a16z.com/tag/ai/feed/'),
         ('Not Boring', 'https://www.notboring.co/feed'),
     ],
     'newsletters_blogs': [
         ('Bens Bites', 'https://bensbites.co/rss.xml'),
-        ('TLDR AI', 'https://tldr.tech/ai/rss'),
         ('The Rundown AI', 'https://www.therundown.ai/rss'),
         ('Latent Space', 'https://latent.space/rss.xml'),
         ('Import AI', 'https://jack-clark.net/feed/'),
@@ -403,7 +403,6 @@ def fetch_feed(url):
             'arxiv.org': 'arXiv',
             'technologyreview.com': 'MIT Tech Review',
             'bensbites.co': 'Ben\'s Bites',
-            'tldr.tech': 'TLDR AI',
             'therundown.ai': 'The Rundown',
             'latent.space': 'Latent Space',
             'aibusiness.com': 'AI Business',
@@ -416,7 +415,8 @@ def fetch_feed(url):
             'distill.pub': 'Distill',
             'towardsdatascience.com': 'Towards Data Science',
             'lesswrong.com': 'LessWrong',
-            'wandb.ai': 'Weights & Biases'
+            'wandb.ai': 'Weights & Biases',
+            'bloomberg.com': 'Bloomberg'
         }
         
         for entry in feed.entries[:MAX_ARTICLES_PER_SOURCE]:
@@ -559,7 +559,6 @@ def get_source_display_name(source):
         'arXiv': 'arXiv',
         'MIT Tech Review': 'MIT Tech Review',
         'Ben\'s Bites': 'Ben\'s Bites',
-        'TLDR AI': 'TLDR AI',
         'The Rundown': 'The Rundown',
         'Latent Space': 'Latent Space',
         'AI Business': 'AI Business',
@@ -597,7 +596,6 @@ def get_source_display_name(source):
         'STABIL': 'Stability AI',
         'MISTRAL': 'Mistral AI',
         'BENBIT': 'Ben\'s Bites',
-        'TLDR': 'TLDR AI',
         'RUNDOWN': 'The Rundown',
         'LATENT': 'Latent Space',
         'THERESANAI': 'There\'s An AI',
@@ -617,7 +615,8 @@ def get_source_display_name(source):
         'Distill': 'Distill',
         'Towards Data Science': 'Towards Data Science',
         'LessWrong': 'LessWrong',
-        'Weights & Biases': 'Weights & Biases'
+        'Weights & Biases': 'Weights & Biases',
+        'Bloomberg': 'Bloomberg'
     }
     
     return source_display_map.get(source, source)

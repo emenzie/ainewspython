@@ -113,7 +113,9 @@ body {
 }
 
 .share-container {
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: 0;
 }
 
 .share-toggle {
@@ -137,7 +139,7 @@ body {
 .share-panel {
     position: absolute;
     top: 100%;
-    right: 0;
+    left: 0;
     background: var(--container-bg);
     border: 1px solid var(--border-color);
     border-radius: 4px;
@@ -543,6 +545,13 @@ body {
         margin-bottom: 15px;
         justify-content: center;
     }
+    
+    .share-container {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 10px;
+    }
 }
 
 @media (max-width: 768px) {
@@ -623,8 +632,14 @@ body {
         align-items: center;
     }
     
+    .share-container {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 10px;
+    }
+    
     .share-panel {
-        right: auto;
         left: 50%;
         transform: translateX(-50%) translateY(-10px);
     }
