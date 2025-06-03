@@ -116,7 +116,9 @@ seen_articles = set()  # For deduplication
 # Blocked domains - never fetch from these sources
 BLOCKED_DOMAINS = {
     'cnbc.com',
-    'www.cnbc.com'
+    'www.cnbc.com',
+    'tldr.tech',
+    'www.tldr.tech'
 }
 
 def is_domain_blocked(url):
