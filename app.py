@@ -209,6 +209,11 @@ def save_articles_to_db(articles_dict):
             # Save new articles with strict 3-day publication filter
             for category, articles in articles_dict.items():
                 for article in articles:
+                    # EMERGENCY CNBC BLOCKING AT DATABASE LEVEL
+                    if is_cnbc_content(article['title'], article['link'], article['source']):
+                        print(f"🚫 DATABASE BLOCK: CNBC article rejected: {article['title'][:50]}...")
+                        continue
+                    
                     # STRICT: Skip articles that don't have recent publication dates
                     article_timestamp = article.get('timestamp')
                     if article_timestamp:
@@ -327,9 +332,18 @@ def clean_title(title):
     if not is_english(title):
         return None
     
-    # Block CNBC content completely
-    if 'cnbc' in title.lower():
+    # EMERGENCY CNBC BLOCKING - STRENGTHENED
+    cnbc_patterns = ['cnbc', 'CNBC', 'Cnbc']
+    if any(pattern in title for pattern in cnbc_patterns):
+        print(f"🚫 EMERGENCY BLOCK: CNBC in title: {title}")
         return None
+    
+    # Block Bloomberg unless AI-related
+    bloomberg_patterns = ['bloomberg', 'Bloomberg', 'BLOOMBERG']
+    if any(pattern in title for pattern in bloomberg_patterns):
+        if 'AI' not in title and 'artificial intelligence' not in title.lower():
+            print(f"🚫 EMERGENCY BLOCK: Bloomberg non-AI: {title}")
+            return None
     
     return title
 
@@ -737,6 +751,11 @@ def get_articles_from_database():
         strict_categories = ['tech_media', 'ai_community']
         
         for article in cached_articles:
+            # EMERGENCY CNBC FILTERING AT DATABASE READ LEVEL
+            if is_cnbc_content(article.title, article.link, article.source):
+                print(f"🚫 DATABASE READ BLOCK: CNBC article filtered: {article.title[:50]}...")
+                continue
+            
             # Use 7-day filtering for all categories now
             if not is_article_recent_by_published_string(article.published, max_days=7):
                 continue
@@ -1094,20 +1113,35 @@ def delete_source(source_id):
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
 def is_cnbc_content(title, link, source):
-    """Check if content is from CNBC and should be blocked"""
-    cnbc_indicators = ['cnbc', 'CNBC']
+    """Check if content is from CNBC and should be blocked - STRENGTHENED"""
+    cnbc_indicators = ['cnbc', 'CNBC', 'Cnbc']
+    bloomberg_indicators = ['bloomberg', 'Bloomberg', 'BLOOMBERG']
     
-    # Check title
+    # Check title for CNBC
     if any(indicator in title for indicator in cnbc_indicators):
+        print(f"🚫 BLOCKED CNBC by title: {title[:50]}...")
         return True
     
-    # Check link
+    # Check link for CNBC
     if any(indicator in link.lower() for indicator in ['cnbc.com', 'www.cnbc.com']):
+        print(f"🚫 BLOCKED CNBC by link: {link}")
         return True
     
-    # Check source
+    # Check source for CNBC
     if any(indicator in source.lower() for indicator in cnbc_indicators):
+        print(f"🚫 BLOCKED CNBC by source: {source}")
         return True
+    
+    # Block Bloomberg unless it's specifically "Bloomberg AI"
+    if any(indicator in source for indicator in bloomberg_indicators):
+        if source != 'Bloomberg AI' and 'Bloomberg AI' not in source:
+            print(f"🚫 BLOCKED Bloomberg (not AI): {source}")
+            return True
+    
+    if any(indicator in title for indicator in bloomberg_indicators):
+        if 'AI' not in title and 'artificial intelligence' not in title.lower():
+            print(f"🚫 BLOCKED Bloomberg by title: {title[:50]}...")
+            return True
     
     return False
 
